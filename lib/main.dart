@@ -7,9 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'secondScreen.dart';
 import 'package:http/http.dart' as http; //http 패키지 임포트
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();  // 초기화 작업을 보장
-  // 광고 init
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
+  initApiEnv();
   AdManager.init();
   runApp(const MyApp());
 }
@@ -525,12 +530,15 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
 
 Future<bool> isName(BuildContext context, String nickname) async {
   if(nickname == "") return true;
-  String requestUrl = '$API_URL?nickname=${nickname}';
+  // Properly URL-encode nicknames (including Korean/space characters)
+  final uri = Uri.parse(API_URL).replace(queryParameters: {
+    'nickname': nickname.trim(),
+  });
   try {
     final response = await http.get(
-      Uri.parse(requestUrl),
+      uri,
       headers: {
-        'x-nxopen-api-key': '$API_KEY',
+        'x-nxopen-api-key': API_KEY,
       },
     );
 
@@ -539,8 +547,8 @@ Future<bool> isName(BuildContext context, String nickname) async {
     } else if (response.statusCode == 404) {
       return false;
     } else {
-      // 기타 오류 처리
-      throw Exception('Failed to load data: ${response.statusCode}');
+      // 기타 오류 처리, include response.body for debugging
+      throw Exception('Failed to load data: ${response.statusCode} / ${response.body}');
     }
   } catch (e) {
     print("Error occurred: $e");

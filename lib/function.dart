@@ -7,10 +7,14 @@ import 'dart:io';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 
-final String API_KEY = "test_8888ce49149adcb654e8e21e5be869020ff77d020ed6b9692eb47ebc09c10e41ea9cecb0cb69f4c6e9235fc42e7bf9ba+";
+late final String API_KEY;
 
+void initApiEnv() {
+  API_KEY = dotenv.env['API_KEY'] ?? '';
+}
 // 로딩
 void showLoadingDialog(BuildContext context) {
   showDialog(
@@ -201,76 +205,6 @@ Future<void> clearSharedPreferences() async {
 }
 
 
-// // 배너 광고 위젯
-//
-// class BannerAdWidget extends StatefulWidget {
-//   final bool isBottom; // 광고가 하단에 위치할지 여부 (기본적으로 상단에 위치)
-//
-//   const BannerAdWidget({Key? key, this.isBottom = false}) : super(key: key);
-//
-//   @override
-//   _BannerAdWidgetState createState() => _BannerAdWidgetState();
-// }
-//
-// class _BannerAdWidgetState extends State<BannerAdWidget> {
-//   late BannerAd _bannerAd;
-//   bool _isBannerAdReady = false;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     _initializeAd();
-//   }
-//
-//   void _initializeAd() {
-//     _bannerAd = BannerAd(
-//       adUnitId: 'ca-app-pub-3940256099942544/6300978111', // 테스트 광고 ID
-//       size: AdSize.banner,
-//       request: AdRequest(),
-//       listener: BannerAdListener(
-//         onAdLoaded: (Ad ad) {
-//           setState(() {
-//             _isBannerAdReady = true;
-//           });
-//         },
-//         onAdFailedToLoad: (Ad ad, LoadAdError error) {
-//           print('Failed to load banner ad: $error');
-//         },
-//       ),
-//     );
-//     _bannerAd.load();
-//   }
-//
-//   @override
-//   void dispose() {
-//     super.dispose();
-//     _bannerAd.dispose();
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return _isBannerAdReady
-//         ? Positioned(
-//       bottom: widget.isBottom ? 0 : null,
-//       top: widget.isBottom ? null : 0,
-//       left: 0,
-//       right: 0,
-//       child: Container(
-//         alignment: Alignment.center,
-//         height: 50,
-//         child: AdWidget(ad: _bannerAd),
-//       ),
-//     )
-//         : SizedBox(); // 광고가 준비되지 않으면 빈 위젯을 반환
-//   }
-// }
-//
-//
-//
-
-
-
-
 
 class AdManager {
   // singleton instance
@@ -312,7 +246,7 @@ class AdManager {
 
 // AdManagerBannerAd 객체를 로드하는 함수
 AdManagerBannerAd _loadBannerAd() {
-  const String androidBannerAdUnitId ='ca-app-pub-3940256099942544/6300978111'; // 'ca-app-pub-8055509607612621/2238531003'; <-- 광고 id / ca-app-pub-3940256099942544/6300978111 -> 광고 테스트 id
+  const String androidBannerAdUnitId ='ca-app-pub-3940256099942544/6300978111'; //광고 테스트 id
   const String iosBannerAdUnitId = '/6499/example/banner';
 
   String adUnitId = androidBannerAdUnitId;
@@ -351,20 +285,3 @@ class FullWidthBannerAd extends StatelessWidget {
     }
   }
 }
-
-
-//////////////class
-// class Match{
-//   Map<String, dynamic> _allJson = {};
-//   Map<String, dynamic> _player0 = {};
-//   Map<String, dynamic> _player1 = {};
-//
-//   Match(this._allJson){
-//       _player0 = _allJson['matchInfo'][0];
-//       _player1 = _allJson['matchInfo'][1];
-//   }
-// }
-//
-// class player{
-//
-// }

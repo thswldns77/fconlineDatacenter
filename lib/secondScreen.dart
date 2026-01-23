@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http; //http 패키지 임포트
 import 'package:flutter_fconline/function.dart';
 
 
-
 final String API_URL = "https://open.api.nexon.com/fconline/v1/id";
 final String match_url = "https://open.api.nexon.com/fconline/v1/user/match?ouid=";
 final String match_detail = "https://open.api.nexon.com/fconline/v1/match-detail?matchid=";

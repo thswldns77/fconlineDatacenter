@@ -1,0 +1,54 @@
+# === Secrets / local env ===
+.env
+.env.*
+
+# === Flutter / Dart ===
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+build/
+
+# === IDEs ===
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+
+# === Android ===
+android/.gradle/
+android/local.properties
+android/key.properties
+android/**/GeneratedPluginRegistrant.java
+
+# Keystores (keep your release keystore out of git)
+*.jks
+*.keystore
+
+# === iOS / macOS ===
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Runner/GeneratedPluginRegistrant.*
+
+# Xcode user data
+ios/**/*.xcuserstate
+ios/**/*.xcuserdata/
+
+# CocoaPods
+Podfile.lock
+
+# === Crashlytics / Firebase (optional) ===
+# firebase_app_id_file.json
+
+# === Coverage / test ===
+coverage/

@@ -21,43 +21,18 @@ class PlayersStats extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            SizedBox(height: 50,),
-            SizedBox(height: MediaQuery.of(context).size.height / 4),
-            FullWidthBannerAd(
-                bannerAd: AdManager.instance.playersStatsAd,
-            ),
-            SizedBox(height: 10,),
-            Card(
-              elevation: 4, // 그림자 높이
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12), // 카드 모서리 둥글게
-              ),
-              margin: EdgeInsets.all(16), // 외부 여백
-              child: Padding(
-                padding: EdgeInsets.all(16), // 내부 여백
-                child: Column(
-                  mainAxisSize: MainAxisSize.min, // 자식 크기에 맞게 Column 높이 설정
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Text('$nickname', style: TextStyle(fontSize: font_size)),
-                      ],
-                    ),
-                    SizedBox(height: 20),
-                    playerStats(nickname: nickname, matchDetails: matchDetails, several_match_ids: several_match_ids, time_opponent_data:time_opponent_data, ),
-
-                  ],
-                ),
+            Padding(
+              padding: EdgeInsets.all(16), // 내부 여백
+              child: Column(
+                mainAxisSize: MainAxisSize.min, // 자식 크기에 맞게 Column 높이 설정
+                children: [
+                  //SizedBox(height: 20),
+                  playerStats(nickname: nickname, matchDetails: matchDetails, several_match_ids: several_match_ids, time_opponent_data:time_opponent_data, ),
+                ],
               ),
             ),
 
             SizedBox(height: 10,),
-
-            FullWidthBannerAd(
-                bannerAd: AdManager.instance.playersStatsBAd,
-
-            ),
             Spacer(), // 이 Spacer가 위젯 사이의 남은 공간을 차지합니다.
 
             ElevatedButton(
@@ -105,7 +80,50 @@ class _playerStats extends State<playerStats> {
 
   Map<String, int>goalPlayer = {}; // player, goal
   Map<String, int>assistPlayer = {}; // player, goal
+  Map<String, dynamic>? _selectedMatch;
+  Map<String, dynamic>? _selectedOpponentMatch;
 
+  String? _normalizePosition(String rawPos) {
+    final pos = rawPos.trim();
+    final upper = pos.toUpperCase();
+    const allowed = {
+      'GK','SW','RB','LB','RCB','LCB','CB','RWB','LWB',
+      'RDM','LDM','CDM','RM','LM','RCM','LCM','CM',
+      'RAM','LAM','CAM','RW','LW','RF','LF','CF','RS','LS','ST','SUB'
+    };
+    if (allowed.contains(upper)) return upper;
+
+    if (pos.contains('골키퍼')) return 'GK';
+    if (pos.contains('스위퍼')) return 'SW';
+    if (pos.contains('윙백')) {
+      if (pos.contains('좌') || pos.contains('L')) return 'LWB';
+      if (pos.contains('우') || pos.contains('R')) return 'RWB';
+      return 'LWB';
+    }
+    if (pos.contains('풀백') || pos.contains('라이트백') || pos.contains('레프트백') || pos.contains('측면 수비')) {
+      if (pos.contains('좌') || pos.contains('L')) return 'LB';
+      if (pos.contains('우') || pos.contains('R')) return 'RB';
+      return 'LB';
+    }
+    if (pos.contains('센터백') || (pos.contains('중앙') && pos.contains('수비'))) return 'CB';
+    if (pos.contains('수비형') && pos.contains('미드')) return 'CDM';
+    if (pos.contains('공격형') && pos.contains('미드')) return 'CAM';
+    if (pos.contains('중앙') && pos.contains('미드')) return 'CM';
+    if (pos.contains('미드')) {
+      if (pos.contains('좌') || pos.contains('L')) return 'LM';
+      if (pos.contains('우') || pos.contains('R')) return 'RM';
+      return 'CM';
+    }
+    if (pos.contains('윙어')) {
+      if (pos.contains('좌') || pos.contains('L')) return 'LW';
+      if (pos.contains('우') || pos.contains('R')) return 'RW';
+      return 'LW';
+    }
+    if (pos.contains('세컨드') || pos.contains('포워드')) return 'CF';
+    if (pos.contains('스트라이커')) return 'ST';
+
+    return null;
+  }
 
   @override
   void initState() {
@@ -137,13 +155,15 @@ class _playerStats extends State<playerStats> {
       final spid = player['spId'];
       name = playerNameDictionary[spid]!;
       final po = player['spPosition'];
-      final pos =  playerPositionDictionary[po]!;
+      final rawPos =  playerPositionDictionary[po] ?? '';
+      final normalized = _normalizePosition(rawPos);
+      final pos = normalized ?? rawPos;
 
       print(player['status']['dribble']);
       sum += player['status']['dribble'];
 
       setState(() {
-        if(pos != 'SUB'){
+        if(pos != 'SUB' && pos.isNotEmpty){
           player_position[name] = pos;
           position_player[pos] = name;
           playerData.putIfAbsent(name, () => processPlayerStats(player['status']));
@@ -156,62 +176,43 @@ class _playerStats extends State<playerStats> {
     print(sum / 18);
   }
 
+  TeamData _buildTeamData(Map<String, dynamic> matchInfo) {
+    final Map<String, String> localPlayerPosition = {};
+    final Map<String, String> localPositionPlayer = {};
+    final Map<String, Map<String, double>> localPlayerData = {};
+    final Map<String, int> localGoalPlayer = {};
+    final Map<String, int> localAssistPlayer = {};
+
+    final players = matchInfo['player'];
+    for (int i = 0; i < 18; i++) {
+      final player = players[i];
+      final spid = player['spId'];
+      final playerName = playerNameDictionary[spid]!;
+      final po = player['spPosition'];
+      final rawPos = playerPositionDictionary[po] ?? '';
+      final normalized = _normalizePosition(rawPos);
+      final pos = normalized ?? rawPos;
+
+      if (pos != 'SUB' && pos.isNotEmpty) {
+        localPlayerPosition[playerName] = pos;
+        localPositionPlayer[pos] = playerName;
+        localPlayerData.putIfAbsent(playerName, () => processPlayerStats(player['status']));
+        localGoalPlayer[playerName] = player['status']['goal'];
+        localAssistPlayer[playerName] = player['status']['assist'];
+      }
+    }
+
+    return TeamData(
+      playerPosition: localPlayerPosition,
+      positionPlayer: localPositionPlayer,
+      playerData: localPlayerData,
+      goals: localGoalPlayer,
+      assists: localAssistPlayer,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final double st_pos_x = (MediaQuery.of(context).size.width * 0.29 ); // Box 기준 X 중심
-    print("가로 길이 => $st_pos_x");
-    final double st_pos_y = (MediaQuery.of(context).size.height - 250) / 48; // Box 기준 Y 중심
-    double interval = 55;
-
-    final List<PositionButton> positions = [
-      // 골키퍼
-      PositionButton('GK', st_pos_y+interval*6, st_pos_x),
-
-      // 수비수 라인
-      PositionButton('RB', st_pos_y+interval*5, st_pos_x+interval*2),
-      PositionButton('LB', st_pos_y+interval*5, st_pos_x-interval*2),
-      PositionButton('RCB', st_pos_y+interval*5, st_pos_x+interval),
-      PositionButton('LCB', st_pos_y+interval*5, st_pos_x-interval),
-      PositionButton('CB', st_pos_y+interval*5, st_pos_x),
-
-      // 스위퍼 라인
-      PositionButton('SW', st_pos_y+interval*4+interval/2, st_pos_x),
-      PositionButton('RWB', st_pos_y+interval*4+interval/2, st_pos_x+interval*2),
-      PositionButton('LWB', st_pos_y+interval*4+interval/2, st_pos_x-interval*2),
-
-      // 수비적 미드필더
-      PositionButton('RDM', st_pos_y+interval*4, st_pos_x+interval),
-      PositionButton('LDM', st_pos_y+interval*4, st_pos_x-interval),
-      PositionButton('CDM', st_pos_y+interval*4, st_pos_x),
-
-      // 중앙 미드필더
-      PositionButton('RM', st_pos_y+interval*3, st_pos_x+interval*2),
-      PositionButton('LM', st_pos_y+interval*3, st_pos_x-interval*2),
-      PositionButton('RCM', st_pos_y+interval*3, st_pos_x+interval),
-      PositionButton('LCM', st_pos_y+interval*3, st_pos_x-interval),
-      PositionButton('CM', st_pos_y+interval*3, st_pos_x),
-
-      // 공격적 미드필더
-      PositionButton('RAM', st_pos_y+interval*2, st_pos_x+interval),
-      PositionButton('LAM', st_pos_y+interval*2, st_pos_x-interval),
-      PositionButton('CAM', st_pos_y+interval*2, st_pos_x),
-
-      // 윙어
-      PositionButton('RW', st_pos_y+interval/2, st_pos_x+interval*2),
-      PositionButton('LW', st_pos_y+interval/2, st_pos_x-interval*2),
-
-      // 포워드
-      PositionButton('RF', st_pos_y+interval, st_pos_x+interval),
-      PositionButton('LF', st_pos_y+interval, st_pos_x-interval),
-      PositionButton('CF', st_pos_y+interval, st_pos_x),
-
-      // 스트라이커
-      PositionButton('RS', st_pos_y, st_pos_x+interval),
-      PositionButton('LS', st_pos_y, st_pos_x-interval),
-      PositionButton('ST', st_pos_y, st_pos_x),
-    ];
-
-
     return Column(
         children: [
           Row(
@@ -221,49 +222,19 @@ class _playerStats extends State<playerStats> {
                 items: my_time_opponent_data.keys.toList(),
                 onChanged: (value) {
                   choice = value;
-                  String? details = widget.matchDetails[my_time_opponent_data[choice]];
+                  final baseId = my_time_opponent_data[choice]!;
+                  final opponentId = baseId.endsWith('0')
+                      ? '${baseId.substring(0, baseId.length - 1)}1'
+                      : '${baseId.substring(0, baseId.length - 1)}0';
+                  String? details = widget.matchDetails[baseId];
+                  String? detailsOpponent = widget.matchDetails[opponentId];
                   var matchInfo = json.decode(details as String);
+                  var matchInfoOpponent = json.decode(detailsOpponent as String);
                   setState(() {
-                    playerData = {}; // 초기화를 해줘야 선수를 눌렀을 때 경기마다 값을 달리할 수 있음 -> 이게 없으면 어떤 경기든 같은 값을 가지게 됨
+                    playerData = {};
                     Dictionary(matchInfo);
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          contentPadding: EdgeInsets.zero,  // 내용 패딩 없애기
-                          content: Container(
-                            height: MediaQuery.of(context).size.height * 0.6,
-                            width: MediaQuery.of(context).size.width * 0.8,
-                            child: Container(
-                              margin: EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,  // 배경색
-                                border: Border.all(
-                                  color: Colors.green,  // 윤곽선 색상
-                                  width: 2,             // 윤곽선 두께
-                                ),
-                                borderRadius: BorderRadius.circular(8), // 윤곽선 모서리 둥글게 설정
-                              ),
-                              child: Stack(
-                                children: positions
-                                    .where((pos) => shouldShowPosition(pos.position, player_position))
-                                    .map((pos) => buildPositioned(context, pos))
-                                    .toList(),
-                              ),
-                            ),
-                          ),
-                          actions: <Widget>[
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();  // 다이얼로그 닫기
-                              },
-                              child: Text('확인', style: TextStyle(color: Colors.green)),  // 확인 버튼 텍스트
-                            ),
-                          ],
-                        );
-                      },
-                    );
-
+                    _selectedMatch = matchInfo;
+                    _selectedOpponentMatch = matchInfoOpponent;
                   });
                 },
                 maxTextLength: 100,
@@ -271,8 +242,120 @@ class _playerStats extends State<playerStats> {
               ),
             ],
           ),
-        ],
+
+        if (_selectedMatch != null && _selectedOpponentMatch != null) ...[
+          SizedBox(height: 16),
+          _buildInlinePitch(
+            _buildTeamData(_selectedMatch!),
+            _buildTeamData(_selectedOpponentMatch!),
+          ),
+        ],]
       );
+  }
+
+  Widget _buildInlinePitch(TeamData homeTeam, TeamData awayTeam) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.72,
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF0E3B1F),
+                    Color(0xFF0A2E16),
+                  ],
+                ),
+                border: Border.all(
+                  color: Color(0xFF1F6B35),
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double stPosX = constraints.maxWidth * 0.425;
+                  final double intervalX = constraints.maxWidth * 0.20;
+                  final double halfHeight = constraints.maxHeight / 2;
+
+                  List<PositionButton> buildPositions(double yOffset, {required bool invert}) {
+                    final double insetTop = halfHeight * 0.05;
+                    final double insetBottom = halfHeight * 0.14;
+                    final double usable = halfHeight - insetTop - insetBottom;
+
+                    double yFromFactor(double f) {
+                      final factor = invert ? (1.0 - f) : f;
+                      return yOffset + insetTop + usable * factor;
+                    }
+
+                    return [
+                      PositionButton('RS', yFromFactor(0.00), stPosX + intervalX * 0.6),
+                      PositionButton('LS', yFromFactor(0.00), stPosX - intervalX * 0.6),
+                      PositionButton('ST', yFromFactor(0.00), stPosX),
+                      PositionButton('RW', yFromFactor(0.08), stPosX + intervalX * 1.2),
+                      PositionButton('LW', yFromFactor(0.08), stPosX - intervalX * 1.2),
+                      PositionButton('RF', yFromFactor(0.07), stPosX + intervalX * 0.6),
+                      PositionButton('LF', yFromFactor(0.07), stPosX - intervalX * 0.6),
+                      PositionButton('CF', yFromFactor(0.06), stPosX),
+
+                      PositionButton('RAM', yFromFactor(0.31), stPosX + intervalX * 0.6),
+                      PositionButton('LAM', yFromFactor(0.31), stPosX - intervalX * 0.6),
+                      PositionButton('CAM', yFromFactor(0.28), stPosX),
+                      PositionButton('RM', yFromFactor(0.40), stPosX + intervalX * 1.2),
+                      PositionButton('LM', yFromFactor(0.40), stPosX - intervalX * 1.2),
+                      PositionButton('RCM', yFromFactor(0.40), stPosX + intervalX * 0.6),
+                      PositionButton('LCM', yFromFactor(0.40), stPosX - intervalX * 0.6),
+                      PositionButton('CM', yFromFactor(0.40), stPosX),
+                      PositionButton('RDM', yFromFactor(0.56), stPosX + intervalX * 0.6),
+                      PositionButton('LDM', yFromFactor(0.56), stPosX - intervalX * 0.6),
+                      PositionButton('CDM', yFromFactor(0.56), stPosX),
+
+                      PositionButton('SW', yFromFactor(0.68), stPosX),
+                      PositionButton('RWB', yFromFactor(0.68), stPosX + intervalX * 1.3),
+                      PositionButton('LWB', yFromFactor(0.68), stPosX - intervalX * 1.3),
+                      PositionButton('RB', yFromFactor(0.80), stPosX + intervalX * 1.3),
+                      PositionButton('LB', yFromFactor(0.80), stPosX - intervalX * 1.3),
+                      PositionButton('RCB', yFromFactor(0.80), stPosX + intervalX * 0.7),
+                      PositionButton('LCB', yFromFactor(0.80), stPosX - intervalX * 0.7),
+                      PositionButton('CB', yFromFactor(0.80), stPosX),
+
+                      PositionButton('GK', yFromFactor(0.92), stPosX),
+                    ];
+                  }
+
+                  final fieldLineColor = Color(0xFF2C8A46).withOpacity(0.6);
+                  final homePositions = buildPositions(-halfHeight * 0.16, invert: true);
+                  final awayPositions = buildPositions(halfHeight, invert: false);
+
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _PitchPainter(fieldLineColor),
+                        ),
+                      ),
+                      ...homePositions
+                          .where((pos) => homeTeam.positionPlayer.containsKey(pos.position))
+                          .map((pos) => buildPositionedLocal(context, pos, homeTeam))
+                          .toList(),
+                      ...awayPositions
+                          .where((pos) => awayTeam.positionPlayer.containsKey(pos.position))
+                          .map((pos) => buildPositionedLocal(context, pos, awayTeam))
+                          .toList(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
 
@@ -282,26 +365,29 @@ class _playerStats extends State<playerStats> {
       top: pos.top,
       left: pos.left,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           if(assistPlayer[position_player[pos.position]]! == 0) // 아이콘의 높이가 같게 하기 위해 넣음
             Text(
               ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
             ),
           if(goalPlayer[position_player[pos.position]]! == 0) // 아이콘의 높이가 같게 하기 위해 넣음
             Text(
               ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
             ),
           if(goalPlayer[position_player[pos.position]]! > 0)
-            Text(
-              List.filled(goalPlayer[position_player[pos.position]]!, 'g').join(),
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold),
+            _buildIconCountRow(
+              Icons.sports_soccer,
+              goalPlayer[position_player[pos.position]]!,
+              circle_size / 2.6,
             ),
           if(assistPlayer[position_player[pos.position]]! > 0)
-            Text(
-              List.filled(assistPlayer[position_player[pos.position]]!, 'a').join(),
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold),
+            _buildIconCountRow(
+              Icons.assistant,
+              assistPlayer[position_player[pos.position]]!,
+              circle_size / 2.8,
             ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -322,6 +408,137 @@ class _playerStats extends State<playerStats> {
       ),
     );
   }
+
+  Widget buildPositionedLocal(BuildContext context, PositionButton pos, TeamData teamData) {
+    double circle_size = 26;
+    final playerName = teamData.positionPlayer[pos.position];
+    final goals = teamData.goals[playerName] ?? 0;
+    final assists = teamData.assists[playerName] ?? 0;
+    return Positioned(
+      top: pos.top,
+      left: pos.left,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if(assists == 0)
+            Text(
+              ' ',
+              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
+            ),
+          if(goals == 0)
+            Text(
+              ' ',
+              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
+            ),
+          if(goals > 0)
+            _buildIconCountRow(
+              Icons.sports_soccer,
+              goals,
+              circle_size / 2.6,
+            ),
+          if(assists > 0)
+            _buildIconCountRow(
+              Icons.assistant,
+              assists,
+              circle_size / 2.8,
+            ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              shape: CircleBorder(),
+              padding: EdgeInsets.all(6),
+              minimumSize: Size(circle_size, circle_size),
+              backgroundColor: getPositionColor(pos.position),
+            ),
+            onPressed: () => showStats(context, teamData.positionPlayer[pos.position]!, teamData.playerData),
+            child: Text(
+              pos.position.length > 3 ? pos.position.substring(0, 3) : pos.position,
+              style: TextStyle(fontSize: circle_size / 3, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIconCountRow(IconData icon, int count, double size) {
+    final int maxIcons = 4;
+    final int shown = count > maxIcons ? maxIcons : count;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 0; i < shown; i++)
+          Padding(
+            padding: const EdgeInsets.only(right: 1.0),
+            child: Icon(icon, size: size, color: Colors.black87),
+          ),
+        if (count > maxIcons)
+          Text(
+            '+',
+            style: TextStyle(fontSize: size * 0.9, fontWeight: FontWeight.bold),
+          ),
+      ],
+    );
+  }
+}
+
+class TeamData {
+  final Map<String, String> playerPosition;
+  final Map<String, String> positionPlayer;
+  final Map<String, Map<String, double>> playerData;
+  final Map<String, int> goals;
+  final Map<String, int> assists;
+
+  TeamData({
+    required this.playerPosition,
+    required this.positionPlayer,
+    required this.playerData,
+    required this.goals,
+    required this.assists,
+  });
+}
+
+class _PitchPainter extends CustomPainter {
+  final Color lineColor;
+
+  _PitchPainter(this.lineColor);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = lineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final rect = Rect.fromLTWH(6, 6, size.width - 12, size.height - 12);
+    canvas.drawRect(rect, paint);
+
+    // Halfway line
+    canvas.drawLine(
+      Offset(6, size.height / 2),
+      Offset(size.width - 6, size.height / 2),
+      paint,
+    );
+
+    // Center circle
+    canvas.drawCircle(Offset(size.width / 2, size.height / 2), size.width * 0.12, paint);
+
+    // Penalty boxes (top and bottom)
+    final boxWidth = size.width * 0.45;
+    final boxHeight = size.height * 0.18;
+    final boxLeft = (size.width - boxWidth) / 2;
+    canvas.drawRect(Rect.fromLTWH(boxLeft, 6, boxWidth, boxHeight), paint);
+    canvas.drawRect(Rect.fromLTWH(boxLeft, size.height - 6 - boxHeight, boxWidth, boxHeight), paint);
+
+    // Goal boxes
+    final goalBoxWidth = size.width * 0.25;
+    final goalBoxHeight = size.height * 0.08;
+    final goalBoxLeft = (size.width - goalBoxWidth) / 2;
+    canvas.drawRect(Rect.fromLTWH(goalBoxLeft, 6, goalBoxWidth, goalBoxHeight), paint);
+    canvas.drawRect(Rect.fromLTWH(goalBoxLeft, size.height - 6 - goalBoxHeight, goalBoxWidth, goalBoxHeight), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class PositionButton {

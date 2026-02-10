@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http; //http 패키지 임포트
 import 'dart:io';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:flutter/widgets.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -210,60 +209,60 @@ class AdManager {
   // singleton instance
   static AdManager instance = AdManager();
 
-  // 스크린 별로 사용될 AdManagerBannerAd 객체들
-  AdManagerBannerAd? firstScreenAd;
-  AdManagerBannerAd? SecondScreenAd;
-  AdManagerBannerAd? playersStatsAd;
-  AdManagerBannerAd? StatsofMatchesAd;
-  AdManagerBannerAd? SecondScreenBAd;
-  AdManagerBannerAd? playersStatsBAd;
-  AdManagerBannerAd? StatsofMatchesBAd;
+  // 스크린 별로 사용될 BannerAd 객체들
+  BannerAd? firstScreenAd;
+  BannerAd? secondScreenAd;
+  BannerAd? playersStatsAd;
+  BannerAd? statsofMatchesAd;
+  BannerAd? secondScreenBAd;
+  BannerAd? playersStatsBAd;
+  BannerAd? statsofMatchesBAd;
 
   AdManager({
     this.firstScreenAd,
-    this.SecondScreenAd,
+    this.secondScreenAd,
     this.playersStatsAd,
-    this.StatsofMatchesAd,
-    this.SecondScreenBAd,
+    this.statsofMatchesAd,
+    this.secondScreenBAd,
     this.playersStatsBAd,
-    this.StatsofMatchesBAd,
+    this.statsofMatchesBAd,
 
   });
 
   // AdManager 객체 초기화
   factory AdManager.init() => instance = AdManager(
     firstScreenAd: _loadBannerAd(),
-    SecondScreenAd: _loadBannerAd(),
+    secondScreenAd: _loadBannerAd(),
     playersStatsAd: _loadBannerAd(),
-    StatsofMatchesAd: _loadBannerAd(),
-    SecondScreenBAd: _loadBannerAd(),
+    statsofMatchesAd: _loadBannerAd(),
+    secondScreenBAd: _loadBannerAd(),
     playersStatsBAd: _loadBannerAd(),
-    StatsofMatchesBAd: _loadBannerAd(),
+    statsofMatchesBAd: _loadBannerAd(),
   );
 }
 
 
 
-// AdManagerBannerAd 객체를 로드하는 함수
-AdManagerBannerAd _loadBannerAd() {
+// BannerAd 객체를 로드하는 함수
+BannerAd _loadBannerAd() {
   const String androidBannerAdUnitId ='ca-app-pub-3940256099942544/6300978111'; //광고 테스트 id
-  const String iosBannerAdUnitId = '/6499/example/banner';
+  const String iosBannerAdUnitId = 'ca-app-pub-3940256099942544/2934735716'; // iOS 테스트 id
 
   String adUnitId = androidBannerAdUnitId;
   if(Platform.isIOS) adUnitId = iosBannerAdUnitId;
 
-  return AdManagerBannerAd(
+  return BannerAd(
     adUnitId: adUnitId,
-    request: const AdManagerAdRequest(),
-    sizes: [AdSize.banner],
-    listener: AdManagerBannerAdListener(),
+    request: const AdRequest(),
+    size: AdSize.banner,
+    listener: BannerAdListener(),
   )..load();
 }
 
 
 
 class FullWidthBannerAd extends StatelessWidget {
-  final AdManagerBannerAd? bannerAd;
+  final BannerAd? bannerAd;
   final double sidePadding;
 
   const FullWidthBannerAd({
@@ -277,7 +276,7 @@ class FullWidthBannerAd extends StatelessWidget {
     if(bannerAd != null) {
       return SizedBox(
           width: MediaQuery.of(context).size.width - sidePadding * 2,
-          height: bannerAd!.sizes.first.height.toDouble(),
+          height: bannerAd!.size.height.toDouble(),
           child: AdWidget(ad: bannerAd!)
       );
     } else {

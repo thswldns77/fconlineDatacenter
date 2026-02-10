@@ -55,42 +55,62 @@ class SecondScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          title: Text('FC Online Data Center')
+        title: Text('FC Online Data Center'),
       ),
-      body: Center(
+      body: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            SizedBox(height: 50,),
-
-            GraphExample(nickname: nickname, nickname2: nickname2,
-                nickname3: nickname3, nickname4: nickname4, gameResult: gameType, matchType: matchType, gameCount: gameCount,),
-            SizedBox(height: 10,),
-            FullWidthBannerAd(
-                bannerAd: AdManager.instance.SecondScreenBAd,
-                sidePadding: 10.0
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _SummaryHeader(
+                      nickname: nickname,
+                      nickname2: nickname2,
+                      nickname3: nickname3,
+                      nickname4: nickname4,
+                      gameType: gameType,
+                      gameCount: gameCount,
+                      matchType: matchType,
+                    ),
+                    const SizedBox(height: 12),
+                    GraphExample(
+                      nickname: nickname,
+                      nickname2: nickname2,
+                      nickname3: nickname3,
+                      nickname4: nickname4,
+                      gameResult: gameType,
+                      matchType: matchType,
+                      gameCount: gameCount,
+                    ),
+                  ],
+                ),
+              ),
             ),
-
-            Spacer(), // 이 Spacer가 위젯 사이의 남은 공간을 차지합니다.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: FullWidthBannerAd(
+                bannerAd: AdManager.instance.secondScreenAd,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
                   onPressed: () {
                     several_match_ids.clear();
                     Navigator.pop(context);
                   },
-                  child: Text('이전 화면으로 돌아가기'),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('이전 화면으로 돌아가기'),
                 ),
-              ],
+              ),
             ),
-
-            SizedBox(height: 20),
           ],
-
         ),
-
-
       ),
     );
   }
@@ -113,12 +133,99 @@ class GraphExample extends StatefulWidget {
   _GraphExampleState createState() => _GraphExampleState();
 }
 
+class _SummaryHeader extends StatelessWidget {
+  final String nickname;
+  final String nickname2;
+  final String nickname3;
+  final String nickname4;
+  final String gameType;
+  final int? gameCount;
+  final int? matchType;
+
+  const _SummaryHeader({
+    required this.nickname,
+    required this.nickname2,
+    required this.nickname3,
+    required this.nickname4,
+    required this.gameType,
+    required this.gameCount,
+    required this.matchType,
+  });
+
+  String _matchTypeLabel(int? type) {
+    const labels = {
+      30: "리그 친선",
+      40: "클래식 1on1",
+      50: "공식경기",
+      52: "감독모드",
+      60: "공식 친선",
+    };
+    return labels[type] ?? "경기";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final names = [nickname, nickname2, nickname3, nickname4]
+        .where((n) => n.trim().isNotEmpty)
+        .toList();
+    final nameLine = names.join(" · ");
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD6DAE1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            nameLine.isEmpty ? "선택된 구단주 없음" : nameLine,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _InfoChip(label: _matchTypeLabel(matchType)),
+              _InfoChip(label: "결과: $gameType"),
+              _InfoChip(label: "경기 수: ${gameCount ?? '-'}"),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  final String label;
+
+  const _InfoChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F3F6),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
 class _GraphExampleState extends State<GraphExample> {
   bool showGraph = false; // 그래프 표시 여부
-  late Map<String, double> rates2;
   String nickname ="";
   bool multiplayer = true;
-  bool resultCompare = false;
   List<Map<String, dynamic>> comparisonData = [];
   bool showGraph_compare = false;
   Map<String, double> player1_g = {};
@@ -129,6 +236,9 @@ class _GraphExampleState extends State<GraphExample> {
   Map<String, double> defeatRates = {};
   int vic = 0;
   int def = 0;
+  _OverallStats overallStats = const _OverallStats.empty();
+  bool _isSummaryLoading = true;
+  int _pendingLoads = 0;
 
   List<Map<String, dynamic>> compare(Map<String, double> victoryRates, Map<String, double> defeatRates){
     List<Map<String, dynamic>> comparisonData = victoryRates.keys.map((key) {
@@ -146,10 +256,69 @@ class _GraphExampleState extends State<GraphExample> {
     return comparisonData;
   }
 
+  _OverallStats _computeOverallStats(String nickname) {
+    final matchIds = several_match_ids[nickname] ?? [];
+    if (matchIds.isEmpty) return const _OverallStats.empty();
+
+    int win = 0;
+    int draw = 0;
+    int loss = 0;
+    int total = 0;
+
+    double goals = 0.0;
+    double shots = 0.0;
+    double passSuccess = 0.0;
+    double passTry = 0.0;
+    double possessionSum = 0.0;
+
+    for (final id in matchIds) {
+      final raw = matchDetails[id];
+      if (raw == null) continue;
+      final matchInfo = json.decode(raw) as Map<String, dynamic>;
+      if (matchInfo['nickname'] != nickname) {
+        continue;
+      }
+      final matchDetail = matchInfo['matchDetail'] as Map<String, dynamic>;
+      final result = matchDetail['matchResult'];
+      if (result == '승') {
+        win++;
+      } else if (result == '패') {
+        loss++;
+      } else {
+        draw++;
+      }
+      total++;
+
+      final shoot = matchInfo['shoot'] as Map<String, dynamic>;
+      final pass = matchInfo['pass'] as Map<String, dynamic>;
+
+      goals += ((shoot['goalTotal'] ?? 0) as num).toDouble();
+      shots += ((shoot['shootTotal'] ?? 0) as num).toDouble();
+      passSuccess += ((pass['passSuccess'] ?? 0) as num).toDouble();
+      passTry += ((pass['passTry'] ?? 0) as num).toDouble();
+      possessionSum += ((matchDetail['possession'] ?? 0) as num).toDouble();
+    }
+
+    final goalConversion = shots == 0 ? 0.0 : (goals / shots) * 100.0;
+    final passRate = passTry == 0 ? 0.0 : (passSuccess / passTry) * 100.0;
+    final winRate = total == 0 ? 0.0 : (win / total) * 100.0;
+    final possession = total == 0 ? 0.0 : (possessionSum / total);
+
+    return _OverallStats(
+      win: win,
+      draw: draw,
+      loss: loss,
+      total: total,
+      goalConversion: goalConversion,
+      passSuccess: passRate,
+      winRate: winRate,
+      possession: possession,
+    );
+  }
+
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     matchDetails = {}; // match_id, details
@@ -161,63 +330,42 @@ class _GraphExampleState extends State<GraphExample> {
     for(int i = 0; i < rateData.length; i++){
       indexes[rateData[i]] = {};
     }
-    if(widget.nickname2 == ''){
-      several_match_ids[widget.nickname] = [];
-      loadData(widget.nickname);
-      chartData(widget.nickname);
-      setState(() {
-        multiplayer = false;
-      });
-    }else if(widget.nickname3 == ''){
-      several_match_ids[widget.nickname] = [];
-      several_match_ids[widget.nickname2] = [];
-      loadData(widget.nickname);
-      loadData(widget.nickname2);
-    } else if(widget.nickname4 == ''){
-      several_match_ids[widget.nickname] = [];
-      several_match_ids[widget.nickname2] = [];
-      several_match_ids[widget.nickname3] = [];
-      loadData(widget.nickname);
-      loadData(widget.nickname2);
-      loadData(widget.nickname3);
-    } else{
-      several_match_ids[widget.nickname] = [];
-      several_match_ids[widget.nickname2] = [];
-      several_match_ids[widget.nickname3] = [];
-      several_match_ids[widget.nickname4] = [];
-      loadData(widget.nickname);
-      loadData(widget.nickname2);
-      loadData(widget.nickname3);
-      loadData(widget.nickname4);
+    final targets = <String>[
+      widget.nickname,
+      widget.nickname2,
+      widget.nickname3,
+      widget.nickname4,
+    ].where((name) => name.trim().isNotEmpty).toList();
+
+    multiplayer = targets.length > 1;
+    nickname = widget.nickname;
+    for (final target in targets) {
+      several_match_ids[target] = [];
     }
-
-    resultCompare = false;
-    setState(() {
-      nickname = widget.nickname;
-    });
-
+    _pendingLoads = targets.length;
+    if (_pendingLoads == 0) {
+      _isSummaryLoading = false;
+    } else {
+      for (final target in targets) {
+        loadData(target);
+      }
+    }
   }
-  int _loadingCounter = 0;
 
   Future<void> loadData(String nickname) async {
 
     try{
       String id = await loadUserId(nickname); // 첫 번째 API 호출
-      // 첫 번째 호출 시 로딩창 띄우기
-      if (_loadingCounter == 0) {
-        showLoadingDialog(context);
-      }
-      _loadingCounter++; // 로딩 카운터 증가
 
       await loadgetMatchId(id, nickname); // 두 번째 API 호출
     }catch(e){
       print("Error loading data: $e");
     } finally{
-      _loadingCounter--; // 작업 완료 후 카운터 감소
-
-      // 모든 작업이 끝나면 로딩창 닫기
-      if(_loadingCounter == 0){
-        Navigator.of(context).pop(); // 로딩창 닫기
+      _pendingLoads -= 1;
+      if (_pendingLoads <= 0 && mounted) {
+        setState(() {
+          _isSummaryLoading = false;
+        });
       }
     }
 
@@ -236,91 +384,98 @@ class _GraphExampleState extends State<GraphExample> {
 
   @override
   Widget build(BuildContext context) {
-    if(widget.gameResult == '모든 경기'){
-      setState(() {
-        resultCompare = true;
-      });
+    final bool showResultCompare = widget.gameResult == '모든 경기';
+
+    if (_isSummaryLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text('요약 통계를 준비하는 중입니다...'),
+            ],
+          ),
+        ),
+      );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // 상단에 스피너 배치
-        if(multiplayer)
-          FullWidthBannerAd(
-            bannerAd: AdManager.instance.SecondScreenAd,
-          ),
-          SizedBox(height: 10,),
+    overallStats = _computeOverallStats(nickname);
+    final summaryRates = nameAndrates[nickname] ?? <String, double>{};
 
-        if(multiplayer)
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ResultSummary(
+          winCount: overallStats.win,
+          lossCount: overallStats.loss,
+          drawCount: overallStats.draw,
+          totalCount: overallStats.total,
+        ),
+        const SizedBox(height: 8),
+        _OverallStatsCard(stats: overallStats),
+        const SizedBox(height: 8),
+        _RatesSummaryCard(rates: summaryRates),
+        const SizedBox(height: 12),
+        if (multiplayer) ...[
           Card(
             elevation: 1,
-            margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Column(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ElevatedButton(
-                       onPressed: (){
-                         Navigator.push(
-                           context,
-                           MaterialPageRoute(
-                             builder: (context) => ValueCompare(
-                               nickname: widget.nickname,
-                               nickname2: widget.nickname2,
-                               nickname3: widget.nickname3,
-                               nickname4: widget.nickname4,
-                             ),
-                           ),
-                         );
-                       },
-                       child: Text('상대 비교'),
-                     ),
-                    ],
-                  )
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ValueCompare(
+                            nickname: widget.nickname,
+                            nickname2: widget.nickname2,
+                            nickname3: widget.nickname3,
+                            nickname4: widget.nickname4,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('상대 비교'),
+                  ),
                 ],
               ),
-            )
+            ),
           ),
-        if(multiplayer)
           Card(
             elevation: 1,
-            margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Column(
-                  children:[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Spinner(
-                            items: several_match_ids.keys.toList(),
-                            onChanged:  (value) {
-                            nickname = value;
-                            print('Selected value: $value');
-                          },
-                        ),
-                      ]
-                    )
-                  ]
-              )
-            )
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Spinner(
+                    items: several_match_ids.keys.toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        nickname = value;
+                      });
+                      print('Selected value: $value');
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
+        ] else ...[
+          const SizedBox(height: 8),
+        ],
 
-        SizedBox(
-          height: multiplayer ? 0 : 200, // multiplayer가 false일 때만 높이 15 적용
-        ),
-        if(!multiplayer)
-          FullWidthBannerAd(
-            bannerAd: AdManager.instance.SecondScreenAd,
-          ),
-          SizedBox(height: 10,),
         Card(
           elevation: 2,
-          margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -366,100 +521,14 @@ class _GraphExampleState extends State<GraphExample> {
           ),
         ),
 
-        // 전반적인 스탯과 승패 비교 버튼
-        Card(
-          elevation: 2,
-          margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                     // showGraph = true;
-                      rates2 = nameAndrates[nickname]!;
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            title: Text(
-                              "전반적인 경기 스탯",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            content: Container(
-                              width: MediaQuery.of(context).size.width * 0.8,
-                              height: MediaQuery.of(context).size.height * 0.6,
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  children: rates2.entries.map((entry) {
-                                    return Container(
-                                      padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: Colors.grey.shade300,
-                                            width: 2.0,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            entry.key,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                          Container(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 12.0,
-                                              vertical: 4.0,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.blue.shade50,
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            child: Text(
-                                              entry.value.toStringAsFixed(1),
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: Colors.blue.shade700,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                child: Text('확인'),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-
-
-                    });
-                  },
-                  child: Text('전반적인 경기 스탯'),
-                ),
-                SizedBox(width: 15,),
-                if (resultCompare)
+        if (showResultCompare)
+          Card(
+            elevation: 2,
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
                   ElevatedButton(
                     onPressed: () {
                       setState(() {
@@ -582,12 +651,13 @@ class _GraphExampleState extends State<GraphExample> {
 
                       });
                     },
-                    child: Text('      승패 비교     '),
+                    child: const Text('      승패 비교     '),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -603,6 +673,205 @@ class _GraphExampleState extends State<GraphExample> {
     }
     return a;
   }
+}
+
+class _ResultSummary extends StatelessWidget {
+  final int winCount;
+  final int lossCount;
+  final int drawCount;
+  final int totalCount;
+
+  const _ResultSummary({
+    required this.winCount,
+    required this.lossCount,
+    required this.drawCount,
+    required this.totalCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD6DAE1)),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          _StatChip(label: "승", value: winCount, color: Colors.red),
+          _StatChip(label: "패", value: lossCount, color: Colors.blue),
+          _StatChip(label: "무", value: drawCount, color: Colors.grey),
+          _StatChip(label: "총", value: totalCount, color: Colors.black87),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatChip extends StatelessWidget {
+  final String label;
+  final int value;
+  final Color color;
+
+  const _StatChip({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Text(
+        "$label $value",
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+      ),
+    );
+  }
+}
+
+class _OverallStatsCard extends StatelessWidget {
+  final _OverallStats stats;
+
+  const _OverallStatsCard({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD6DAE1)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          _StatChip(label: "골전환율", value: stats.goalConversion.round(), color: Colors.deepOrange),
+          _StatChip(label: "패스성공률", value: stats.passSuccess.round(), color: Colors.teal),
+          _StatChip(label: "승률", value: stats.winRate.round(), color: Colors.indigo),
+          _StatChip(label: "점유율", value: stats.possession.round(), color: Colors.green),
+        ],
+      ),
+    );
+  }
+}
+
+class _RatesSummaryCard extends StatelessWidget {
+  final Map<String, double> rates;
+
+  const _RatesSummaryCard({required this.rates});
+
+  @override
+  Widget build(BuildContext context) {
+    const excludedKeys = {'골 전환율', '패스 성공률', '승률', '점유율'};
+    final filteredEntries = rates.entries
+        .where((entry) => !excludedKeys.contains(entry.key))
+        .toList();
+
+    if (filteredEntries.isEmpty) {
+      return Container(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFD6DAE1)),
+        ),
+        child: const Text('전반 통계 준비 중...'),
+      );
+    }
+
+    return Container(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD6DAE1)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: filteredEntries
+            .map(
+              (entry) => _MetricChip(
+                label: entry.key,
+                value: entry.value,
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
+class _MetricChip extends StatelessWidget {
+  final String label;
+  final double value;
+
+  const _MetricChip({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F3F6),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Text(
+        '$label ${value.toStringAsFixed(1)}',
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+class _OverallStats {
+  final int win;
+  final int draw;
+  final int loss;
+  final int total;
+  final double goalConversion;
+  final double passSuccess;
+  final double winRate;
+  final double possession;
+
+  const _OverallStats({
+    required this.win,
+    required this.draw,
+    required this.loss,
+    required this.total,
+    required this.goalConversion,
+    required this.passSuccess,
+    required this.winRate,
+    required this.possession,
+  });
+
+  const _OverallStats.empty()
+      : win = 0,
+        draw = 0,
+        loss = 0,
+        total = 0,
+        goalConversion = 0,
+        passSuccess = 0,
+        winRate = 0,
+        possession = 0;
 }
 
 

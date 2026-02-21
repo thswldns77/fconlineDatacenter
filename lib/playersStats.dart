@@ -293,27 +293,35 @@ class _playerStats extends State<playerStats> {
                       return yOffset + insetTop + usable * factor;
                     }
 
-                    return [
-                      PositionButton('RS', yFromFactor(0.00), stPosX + intervalX * 0.6),
-                      PositionButton('LS', yFromFactor(0.00), stPosX - intervalX * 0.6),
-                      PositionButton('ST', yFromFactor(0.00), stPosX),
-                      PositionButton('RW', yFromFactor(0.08), stPosX + intervalX * 1.2),
-                      PositionButton('LW', yFromFactor(0.08), stPosX - intervalX * 1.2),
-                      PositionButton('RF', yFromFactor(0.07), stPosX + intervalX * 0.6),
-                      PositionButton('LF', yFromFactor(0.07), stPosX - intervalX * 0.6),
-                      PositionButton('CF', yFromFactor(0.06), stPosX),
+                    // Keep attacking/midfield rows locked to fixed lines.
+                    // Badge + button is treated as one visual unit, so rows use wider spacing.
+                    const row1 = 0.02; // ST, LW, RW
+                    const row2 = 0.16; // RF, CF, LF
+                    const row3 = 0.30; // LAM, CAM, RAM
+                    const row4 = 0.44; // RM, CM, LM
+                    const row5 = 0.58; // RDM, CDM, LDM
 
-                      PositionButton('RAM', yFromFactor(0.31), stPosX + intervalX * 0.6),
-                      PositionButton('LAM', yFromFactor(0.31), stPosX - intervalX * 0.6),
-                      PositionButton('CAM', yFromFactor(0.28), stPosX),
-                      PositionButton('RM', yFromFactor(0.40), stPosX + intervalX * 1.2),
-                      PositionButton('LM', yFromFactor(0.40), stPosX - intervalX * 1.2),
-                      PositionButton('RCM', yFromFactor(0.40), stPosX + intervalX * 0.6),
-                      PositionButton('LCM', yFromFactor(0.40), stPosX - intervalX * 0.6),
-                      PositionButton('CM', yFromFactor(0.40), stPosX),
-                      PositionButton('RDM', yFromFactor(0.56), stPosX + intervalX * 0.6),
-                      PositionButton('LDM', yFromFactor(0.56), stPosX - intervalX * 0.6),
-                      PositionButton('CDM', yFromFactor(0.56), stPosX),
+                    return [
+                      PositionButton('RS', yFromFactor(row1), stPosX + intervalX * 0.6),
+                      PositionButton('LS', yFromFactor(row1), stPosX - intervalX * 0.6),
+                      PositionButton('ST', yFromFactor(row1), stPosX),
+                      PositionButton('RW', yFromFactor(row1), stPosX + intervalX * 1.2),
+                      PositionButton('LW', yFromFactor(row1), stPosX - intervalX * 1.2),
+                      PositionButton('RF', yFromFactor(row2), stPosX + intervalX * 0.6),
+                      PositionButton('LF', yFromFactor(row2), stPosX - intervalX * 0.6),
+                      PositionButton('CF', yFromFactor(row2), stPosX),
+
+                      PositionButton('RAM', yFromFactor(row3), stPosX + intervalX * 0.6),
+                      PositionButton('LAM', yFromFactor(row3), stPosX - intervalX * 0.6),
+                      PositionButton('CAM', yFromFactor(row3), stPosX),
+                      PositionButton('RM', yFromFactor(row4), stPosX + intervalX * 1.2),
+                      PositionButton('LM', yFromFactor(row4), stPosX - intervalX * 1.2),
+                      PositionButton('RCM', yFromFactor(row4), stPosX + intervalX * 0.6),
+                      PositionButton('LCM', yFromFactor(row4), stPosX - intervalX * 0.6),
+                      PositionButton('CM', yFromFactor(row4), stPosX),
+                      PositionButton('RDM', yFromFactor(row5), stPosX + intervalX * 0.6),
+                      PositionButton('LDM', yFromFactor(row5), stPosX - intervalX * 0.6),
+                      PositionButton('CDM', yFromFactor(row5), stPosX),
 
                       PositionButton('SW', yFromFactor(0.68), stPosX),
                       PositionButton('RWB', yFromFactor(0.68), stPosX + intervalX * 1.3),
@@ -329,7 +337,7 @@ class _playerStats extends State<playerStats> {
                   }
 
                   final fieldLineColor = Color(0xFF2C8A46).withOpacity(0.6);
-                  final homePositions = buildPositions(-halfHeight * 0.16, invert: true);
+                  final homePositions = buildPositions(-halfHeight * 0.06, invert: true);
                   final awayPositions = buildPositions(halfHeight, invert: false);
 
                   return Stack(
@@ -361,34 +369,15 @@ class _playerStats extends State<playerStats> {
 
   Widget buildPositioned(BuildContext context, PositionButton pos) {
     double circle_size = 30;
+    final playerName = position_player[pos.position];
+    final goals = goalPlayer[playerName] ?? 0;
+    final assists = assistPlayer[playerName] ?? 0;
     return Positioned(
       top: pos.top,
       left: pos.left,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          if(assistPlayer[position_player[pos.position]]! == 0) // 아이콘의 높이가 같게 하기 위해 넣음
-            Text(
-              ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
-            ),
-          if(goalPlayer[position_player[pos.position]]! == 0) // 아이콘의 높이가 같게 하기 위해 넣음
-            Text(
-              ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
-            ),
-          if(goalPlayer[position_player[pos.position]]! > 0)
-            _buildIconCountRow(
-              Icons.sports_soccer,
-              goalPlayer[position_player[pos.position]]!,
-              circle_size / 2.6,
-            ),
-          if(assistPlayer[position_player[pos.position]]! > 0)
-            _buildIconCountRow(
-              Icons.assistant,
-              assistPlayer[position_player[pos.position]]!,
-              circle_size / 2.8,
-            ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               shape: CircleBorder(),
@@ -399,11 +388,16 @@ class _playerStats extends State<playerStats> {
             ),
             onPressed: () => onPositionPressed(context, pos.position, position_player, playerData),
             child: Text(
-              pos.position.length > 3 ? pos.position.substring(0, 3) : pos
-                  .position,
+              pos.position.length > 3 ? pos.position.substring(0, 3) : pos.position,
               style: TextStyle(fontSize: circle_size / 3, color: Colors.white),
             ),
           ),
+          if (goals > 0 || assists > 0)
+            Positioned(
+              top: 2,
+              right: 2,
+              child: _buildCompactContributionBadge(goals: goals, assists: assists),
+            ),
         ],
       ),
     );
@@ -417,31 +411,9 @@ class _playerStats extends State<playerStats> {
     return Positioned(
       top: pos.top,
       left: pos.left,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          if(assists == 0)
-            Text(
-              ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
-            ),
-          if(goals == 0)
-            Text(
-              ' ',
-              style: TextStyle(fontSize: circle_size/3, fontWeight: FontWeight.bold, height: 0.9),
-            ),
-          if(goals > 0)
-            _buildIconCountRow(
-              Icons.sports_soccer,
-              goals,
-              circle_size / 2.6,
-            ),
-          if(assists > 0)
-            _buildIconCountRow(
-              Icons.assistant,
-              assists,
-              circle_size / 2.8,
-            ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               shape: CircleBorder(),
@@ -455,30 +427,44 @@ class _playerStats extends State<playerStats> {
               style: TextStyle(fontSize: circle_size / 3, color: Colors.white),
             ),
           ),
+          if (goals > 0 || assists > 0)
+            Positioned(
+              top: 2,
+              right: 2,
+              child: _buildCompactContributionBadge(goals: goals, assists: assists),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildIconCountRow(IconData icon, int count, double size) {
-    final int maxIcons = 4;
-    final int shown = count > maxIcons ? maxIcons : count;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (int i = 0; i < shown; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 1.0),
-            child: Icon(icon, size: size, color: Colors.black87),
-          ),
-        if (count > maxIcons)
-          Text(
-            '+',
-            style: TextStyle(fontSize: size * 0.9, fontWeight: FontWeight.bold),
-          ),
-      ],
+  Widget _buildCompactContributionBadge({required int goals, required int assists}) {
+    final String label;
+    if (goals > 0 && assists > 0) {
+      label = 'G$goals A$assists';
+    } else if (goals > 0) {
+      label = 'G$goals';
+    } else {
+      label = 'A$assists';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 7,
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
+
 }
 
 class TeamData {

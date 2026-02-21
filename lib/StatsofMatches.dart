@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_fconline/function.dart';
+import 'package:flutter_fconline/analytics_widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class Statsofmatches extends StatelessWidget {
 
@@ -16,59 +18,57 @@ class Statsofmatches extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
           title: Text('FC Online Data Center')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(height: 50,),
-            SizedBox(height: MediaQuery.of(context).size.height / 4),
-            FullWidthBannerAd(
-              bannerAd: AdManager.instance.StatsofMatchesAd,
-
-            ),
-            SizedBox(height: 10,),
-            Card(
-              elevation: 4, // 그림자 높이
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12), // 카드 모서리 둥글게
-              ),
-              margin: EdgeInsets.all(16), // 외부 여백
-              child: Padding(
-                padding: EdgeInsets.all(16), // 내부 여백
-                child: Column(
-                  mainAxisSize: MainAxisSize.min, // 자식 크기에 맞게 Column 높이 설정
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Text('$nickname', style: TextStyle(fontSize: font_size)),
-                      ],
-                    ),
-                    SizedBox(height: 20),
-                    statsofmatches(nickname: nickname, matchDetails: matchDetails, several_match_ids: several_match_ids),
-
-                  ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
+          child: StaggeredColumn(
+            children: [
+              Card(
+                margin: const EdgeInsets.symmetric(horizontal: 0),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "선수 평균 스탯",
+                            style: GoogleFonts.ibmPlexSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Icon(Icons.query_stats, color: Color(0xFF1A2E4F)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      statsofmatches(
+                        nickname: nickname,
+                        matchDetails: matchDetails,
+                        several_match_ids: several_match_ids,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 10,),
-            FullWidthBannerAd(
-                bannerAd: AdManager.instance.StatsofMatchesBAd,
-            ),
-            Spacer(), // 이 Spacer가 위젯 사이의 남은 공간을 차지합니다.
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('이전 화면으로 돌아가기'),
-            ),
-
-            SizedBox(height: 20),
-          ],
-
+              const SizedBox(height: 0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('이전 화면으로 돌아가기'),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-
       ),
     );
   }
@@ -93,6 +93,7 @@ class _statsofmatches extends State<statsofmatches> {
   Set<String> playerName = {};
   Map<String, Map<String, double>> playerData = {};
   Map<String, String> nameToPosition = {};
+  String? selectedPlayer;
 
   @override
   void initState() {
@@ -135,41 +136,54 @@ class _statsofmatches extends State<statsofmatches> {
     }
     setState(() {
       choice = playerName.first;
+      selectedPlayer = choice;
     });
 
   }
+  @override
+  Widget build(BuildContext context) {
+    // 플레이어 이름을 '평균 평점' 기준으로 내림차순 정렬
+    List<String> sortedPlayerNames = playerName.toList()
+      ..sort((a, b) => (playerData[b]?['평균 평점'] ?? 0).compareTo(playerData[a]?['평균 평점'] ?? 0));
 
-  // 버튼 클릭 이벤트 처리
-  void onPositionPressed(BuildContext context, String name, Map<String, Map<String, double>> playerData) {
-    print('$name 버튼이 클릭되었습니다');
-
-    showStats(context, name, playerData);
-  }
-
-//팝업창 - 스탯
-  void showStats(BuildContext context, String playerName, Map<String, Map<String, double>> playerData) {
-
-    Map<String, double>? comparison = playerData[playerName];
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            nameToPosition[playerName]! +"  "+ playerName ,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+    return Column(
+      children: [
+        if (sortedPlayerNames.isEmpty)
+          Text('선수 데이터가 없습니다') // 데이터 없음 표시
+        else
+          Spinner(
+            items: sortedPlayerNames, // 정렬된 리스트 사용
+            onChanged: (value) {
+              setState(() {
+                choice = value;
+                selectedPlayer = value;
+              });
+              print('Selected value: $value');
+            },
+            maxTextLength: 50,
+            width: 150,
           ),
-          content: Container(
-            width: MediaQuery.of(context).size.width * 0.8,
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: SingleChildScrollView(
-              child: Column(
-                children: comparison!.entries.map((entry) {
+        SizedBox(height: 16),
+        if (selectedPlayer != null && playerData[selectedPlayer!] != null) ...[
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFD6DAE1)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "${nameToPosition[selectedPlayer!] ?? '-'}  $selectedPlayer",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 10),
+                ...playerData[selectedPlayer!]!.entries.map((entry) {
                   return Container(
-                    padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+                    padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -189,13 +203,10 @@ class _statsofmatches extends State<statsofmatches> {
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.0,
-                            vertical: 4.0,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                           decoration: BoxDecoration(
                             color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             entry.value.toStringAsFixed(1),
@@ -210,50 +221,10 @@ class _statsofmatches extends State<statsofmatches> {
                     ),
                   );
                 }).toList(),
-              ),
+              ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('확인'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-  @override
-  Widget build(BuildContext context) {
-    // 플레이어 이름을 '평균 평점' 기준으로 내림차순 정렬
-    List<String> sortedPlayerNames = playerName.toList()
-      ..sort((a, b) => (playerData[b]?['평균 평점'] ?? 0).compareTo(playerData[a]?['평균 평점'] ?? 0));
-
-    return Column(
-      children: [
-        if (sortedPlayerNames.isEmpty)
-          Text('선수 데이터가 없습니다') // 데이터 없음 표시
-        else
-          Spinner(
-            items: sortedPlayerNames, // 정렬된 리스트 사용
-            onChanged: (value) {
-              setState(() {
-                choice = value;
-              });
-              print('Selected value: $value');
-            },
-            maxTextLength: 50,
-            width: 150,
-          ),
-        SizedBox(height: 20),
-        ElevatedButton(
-          onPressed: sortedPlayerNames.isEmpty
-              ? null // 버튼 비활성화
-              : () => onPositionPressed(context, choice, playerData),
-          child: Text('스탯 확인'),
-        ),
+        ],
       ],
     );
   }

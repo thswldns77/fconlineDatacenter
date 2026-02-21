@@ -4,6 +4,7 @@ import 'package:flutter_fconline/function.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'secondScreen.dart';
+import 'rank_webview.dart';
 import 'package:http/http.dart' as http; //http 패키지 임포트
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -546,13 +547,30 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text(
-                      "Players",
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0E1B2E),
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          "Players",
+                          style: GoogleFonts.ibmPlexSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0E1B2E),
+                          ),
+                        ),
+                        const Spacer(),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const RankWebViewPage(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.open_in_new, size: 16),
+                          label: const Text('랭킹 페이지 열기'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Card(

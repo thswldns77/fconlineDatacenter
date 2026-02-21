@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_fconline/secondScreen.dart';
+import 'package:flutter_fconline/analytics_widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class Comparison extends StatelessWidget {
 
@@ -19,54 +21,53 @@ class Comparison extends StatelessWidget {
       appBar: AppBar(
           title: Text('FC Online Data Center')
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(height: MediaQuery.of(context).size.height / 4),
-            Card(
-              elevation: 4, // 그림자 높이
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12), // 카드 모서리 둥글게
-              ),
-              margin: EdgeInsets.all(16), // 외부 여백
-              child: Padding(
-                padding: EdgeInsets.all(16), // 내부 여백
-                child: Column(
-                  mainAxisSize: MainAxisSize.min, // 자식 크기에 맞게 Column 높이 설정
-                  children: [
-                    // 첫 번째 요소: 텍스트
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Text('$nickname', style: TextStyle(fontSize: font_size)),
-                      ],
-                    ),
-
-                    // 두 번째 요소: 버튼
-                    SizedBox(height: 20),// 텍스트와 버튼 사이 간격
-                    comparison(victory: victory, defeat: defeat, matchDetails: matchDetails, nickname: nickname,),
-
-                  ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: StaggeredColumn(
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "승/패 지표 비교",
+                            style: GoogleFonts.ibmPlexSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Icon(Icons.compare_arrows, color: Color(0xFF1A2E4F)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      comparison(
+                        victory: victory,
+                        defeat: defeat,
+                        matchDetails: matchDetails,
+                        nickname: nickname,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-
-
-            Spacer(), // 이 Spacer가 위젯 사이의 남은 공간을 차지합니다.
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('이전 화면으로 돌아가기'),
-            ),
-
-            SizedBox(height: 20),
-          ],
-
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('이전 화면으로 돌아가기'),
+                ),
+              ),
+            ],
+          ),
         ),
-
       ),
     );
   }

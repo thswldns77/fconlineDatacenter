@@ -3,6 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_fconline/function.dart';
 import 'package:flutter_fconline/secondScreen.dart';
+import 'package:flutter_fconline/analytics_widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ValueCompare extends StatelessWidget {
   final String nickname;
@@ -18,29 +20,35 @@ class ValueCompare extends StatelessWidget {
       appBar: AppBar(
           title: Text('FC Online Data Center')
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(height: MediaQuery.of(context).size.height / 4),
-            valueComparison(nickname: nickname, nickname2: nickname2,
-                nickname3: nickname3, nickname4: nickname4),
-
-
-            Spacer(), // 이 Spacer가 위젯 사이의 남은 공간을 차지합니다.
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('이전 화면으로 돌아가기'),
-            ),
-
-            SizedBox(height: 20),
-          ],
-
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: StaggeredColumn(
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: valueComparison(
+                    nickname: nickname,
+                    nickname2: nickname2,
+                    nickname3: nickname3,
+                    nickname4: nickname4,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('이전 화면으로 돌아가기'),
+                ),
+              ),
+            ],
+          ),
         ),
-
       ),
     );
   }
@@ -101,192 +109,188 @@ class _valueComparison extends State<valueComparison> {
   Widget build(BuildContext context) {
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Card(
-          elevation: 2,
-          margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Spinner(
-                      items: rateData,
-                      onChanged:  (value) {
-                        choice = value;
-                        print('Selected value: $value');
-                      },
-                      maxTextLength: 30,
-                      width: 230,
-                    ),
-                    SizedBox(width: 10),
-                    ElevatedButton(
-
-                      onPressed: () {
-                        showMyDialog(context, choice!);
-                      },
-                      child: Text('비교'),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 20,),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Spinner(
-                      items: several_match_ids.keys.toList(),
-                      onChanged: (value) {
-
-                        nickname = value;
-                        print('Selected value: $value');
-                      },
-                      width: 110,
-                    ),
-
-                    SizedBox(width: 10,),
-                    Spinner(
-                      items: several_match_ids.keys.toList(),
-                      onChanged: (value2) {
-
-                        nickname2 = value2;
-                        print('Selected value: $value2');
-                      },
-
-                      width: 110,
-                    ),
-                    SizedBox(width: 10,),
-
-                    ElevatedButton(
-                        onPressed: () {
-                          setState(() {
-                            player1_g = cal(nickname); // 이건 문제가 없음
-                            player2_g = cal(nickname2); // 이게 문제가 남
-                            comparisonData = compare(player1_g, player2_g);
-                            showGraph_compare = true;
-                          });
-                          if(showGraph_compare)
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                const headerTextStyle = TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                );
-
-
-                                const contentTextStyle = TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                );
-
-                                Widget buildHeaderRow() {
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        bottom: BorderSide(
-                                          color: Colors.blue.shade700,
-                                          width: 2.0,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(flex: 3, child: Text('스탯 이름', textAlign: TextAlign.center, style: headerTextStyle)),
-                                        Expanded(flex: 2, child: Text(nickname, textAlign: TextAlign.center, style: headerTextStyle)),
-                                        Expanded(flex: 2, child: Text(nickname2, textAlign: TextAlign.center, style: headerTextStyle)),
-                                        Expanded(flex: 2, child: Text('차이', textAlign: TextAlign.center, style: headerTextStyle)),
-                                      ],
-                                    ),
-                                  );
-                                }
-
-                                Widget buildStatRow(Map<String, dynamic> entry) {
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12.0),
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        bottom: BorderSide(
-                                          color: Colors.grey.shade200,
-                                          width: 1.0,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(flex: 3, child: Text(entry['key'], textAlign: TextAlign.center, style: contentTextStyle)),
-                                        Expanded(flex: 2, child: Text(entry['player1'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
-                                        Expanded(flex: 2, child: Text(entry['player2'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
-                                        Expanded(
-                                          flex: 2,
-                                          child: Text(
-                                            entry['difference'].toStringAsFixed(1),
-                                            textAlign: TextAlign.center,
-                                            style: contentTextStyle.copyWith(
-                                              color: entry['difference'] > 0
-                                                  ? Colors.red.shade700
-                                                  : entry['difference'] < 0
-                                                  ? Colors.blue.shade700
-                                                  : Colors.black,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-
-                                return AlertDialog(
-                                  backgroundColor: Colors.white,
-                                  title: Text(
-                                    '비교',
-                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue.shade900),
-                                  ),
-                                  content: SizedBox(
-                                    height: 500,
-                                    child: Column(
-                                      children: [
-                                        buildHeaderRow(),
-                                        Expanded(
-                                          child: SingleChildScrollView(
-                                            child: Column(
-                                              children: comparisonData.map<Widget>(buildStatRow).toList(),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                      },
-                                      child: Text(
-                                        '닫기',
-                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue.shade700),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                        },
-                        child: Text('비교'),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+        Text(
+          "지표 선택",
+          style: GoogleFonts.ibmPlexSans(fontSize: 16, fontWeight: FontWeight.w600),
         ),
-      ]
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Spinner(
+                items: rateData,
+                onChanged:  (value) {
+                  choice = value;
+                  print('Selected value: $value');
+                },
+                maxTextLength: 30,
+                width: 230,
+              ),
+            ),
+            const SizedBox(width: 10),
+            ElevatedButton(
+              onPressed: () {
+                showMyDialog(context, choice!);
+              },
+              child: const Text('비교'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Text(
+          "유저 비교",
+          style: GoogleFonts.ibmPlexSans(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Spinner(
+                items: several_match_ids.keys.toList(),
+                onChanged: (value) {
+                  nickname = value;
+                  print('Selected value: $value');
+                },
+                width: 110,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Spinner(
+                items: several_match_ids.keys.toList(),
+                onChanged: (value2) {
+                  nickname2 = value2;
+                  print('Selected value: $value2');
+                },
+                width: 110,
+              ),
+            ),
+            const SizedBox(width: 10),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  player1_g = cal(nickname);
+                  player2_g = cal(nickname2);
+                  comparisonData = compare(player1_g, player2_g);
+                  showGraph_compare = true;
+                });
+                if(showGraph_compare)
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      const headerTextStyle = TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      );
+
+
+                      const contentTextStyle = TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      );
+
+                      Widget buildHeaderRow() {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Colors.blue.shade700,
+                                width: 2.0,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(flex: 3, child: Text('스탯 이름', textAlign: TextAlign.center, style: headerTextStyle)),
+                              Expanded(flex: 2, child: Text(nickname, textAlign: TextAlign.center, style: headerTextStyle)),
+                              Expanded(flex: 2, child: Text(nickname2, textAlign: TextAlign.center, style: headerTextStyle)),
+                              Expanded(flex: 2, child: Text('차이', textAlign: TextAlign.center, style: headerTextStyle)),
+                            ],
+                          ),
+                        );
+                      }
+
+                      Widget buildStatRow(Map<String, dynamic> entry) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Colors.grey.shade200,
+                                width: 1.0,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(flex: 3, child: Text(entry['key'], textAlign: TextAlign.center, style: contentTextStyle)),
+                              Expanded(flex: 2, child: Text(entry['player1'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
+                              Expanded(flex: 2, child: Text(entry['player2'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  entry['difference'].toStringAsFixed(1),
+                                  textAlign: TextAlign.center,
+                                  style: contentTextStyle.copyWith(
+                                    color: entry['difference'] > 0
+                                        ? Colors.red.shade700
+                                        : entry['difference'] < 0
+                                        ? Colors.blue.shade700
+                                        : Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      return AlertDialog(
+                        backgroundColor: Colors.white,
+                        title: Text(
+                          '비교',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue.shade900),
+                        ),
+                        content: SizedBox(
+                          height: 500,
+                          child: Column(
+                            children: [
+                              buildHeaderRow(),
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    children: comparisonData.map<Widget>(buildStatRow).toList(),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Text(
+                              '닫기',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue.shade700),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+              },
+              child: const Text('비교'),
+            ),
+          ],
+        ),
+      ],
 
     );
   }

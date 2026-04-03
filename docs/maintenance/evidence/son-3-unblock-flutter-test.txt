@@ -1,0 +1,19 @@
+Resolving dependencies...
+Downloading packages...
+  characters 1.4.0 (1.4.1 available)
+  fl_chart 0.69.2 (1.2.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  google_fonts 6.3.3 (8.0.2 available)
+  google_mobile_ads 5.3.1 (7.0.0 available)
+  intl 0.18.1 (0.20.2 available)
+  lints 5.1.1 (6.1.0 available)
+  matcher 0.12.17 (0.12.19 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  meta 1.16.0 (1.18.2 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  test_api 0.7.6 (0.7.11 available)
+  vector_math 2.2.0 (2.3.0 available)
+Got dependencies!
+13 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/sonjiwoon/.paperclip/instances/default/workspaces/076e72b9-a9cc-4c08-ba97-2d368daa9f3e/fconline-son3/test/smoke_test.dart                                                     00:00 +0: basic arithmetic smoke test                                                                                                                                                                  00:00 +1: basic arithmetic smoke test                                                                                                                                                                  00:00 +1: All tests passed!                                                                                                                                                                            

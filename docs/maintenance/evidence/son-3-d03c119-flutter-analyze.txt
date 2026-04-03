@@ -1,0 +1,4 @@
+Analyzing fconline-son-3-gate...                                
+
+warning • The asset file '.env' doesn't exist • pubspec.yaml:107:7 • asset_does_not_exist
+

@@ -1,0 +1,9 @@
+d03c119 refactor: clear baseline analyzer debt and add SON-3 audit plan
+ .../son-3-android-audit-refactor-plan.md           |  64 +++
+ lib/StatsofMatches.dart                            |  74 +--
+ lib/comparison.dart                                | 256 +++++----
+ lib/main.dart                                      | 486 ++++++++--------
+ lib/playersStats.dart                              | 354 +++++++-----
+ lib/secondScreen.dart                              | 616 +++++++++++++--------
+ lib/value_compare.dart                             | 107 ++--
+ 7 files changed, 1191 insertions(+), 766 deletions(-)

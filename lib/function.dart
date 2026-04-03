@@ -6,14 +6,26 @@ import 'package:http/http.dart' as http; //http 패키지 임포트
 import 'dart:io';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-
 late final String API_KEY;
+late final String API_KEY_SOURCE;
+
+const String _apiKeyFromDartDefine = String.fromEnvironment(
+  'API_KEY',
+  defaultValue: '',
+);
 
 void initApiEnv() {
-  API_KEY = dotenv.env['API_KEY'] ?? '';
+  final configuredKey = _apiKeyFromDartDefine.trim();
+  if (configuredKey.isNotEmpty) {
+    API_KEY = configuredKey;
+    API_KEY_SOURCE = 'dart-define';
+    return;
+  }
+  API_KEY = '';
+  API_KEY_SOURCE = 'missing';
 }
+
+bool get hasApiKey => API_KEY.isNotEmpty;
 // 로딩
 void showLoadingDialog(BuildContext context) {
   showDialog(
@@ -112,35 +124,32 @@ class _SpinnerState extends State<Spinner> {
   }
 }
 
-
 // api 통신
 
 final String SPID = "https://open.api.nexon.com/static/fconline/meta/spid.json";
-final String PositionURL = "https://open.api.nexon.com/static/fconline/meta/spposition.json";
+final String PositionURL =
+    "https://open.api.nexon.com/static/fconline/meta/spposition.json";
 Map<int, String> playerNameDictionary = {};
 Map<int, String> playerPositionDictionary = {};
 Future<void> getName() async {
   //여기에 api 통신 코드 작성
   String requestUrl = SPID;
-  try{
-
-    final response = await http.get(Uri.parse(requestUrl),
+  try {
+    final response = await http.get(
+      Uri.parse(requestUrl),
     );
-    if(response.statusCode == 200){
-
+    if (response.statusCode == 200) {
       // 성공적으로 데이터 가져오기
       final decodedData = utf8.decode(response.bodyBytes);
       final data = json.decode(decodedData);
       playerNameDictionary = {
         for (var item in data) item['id'] as int: item['name'] as String
       };
-
     } else {
       // 오류 처리
       throw Exception('Failed to load data: ${response.statusCode}');
     }
-
-  } catch(e){
+  } catch (e) {
     print("1Error occurred: $e");
   }
 }
@@ -148,12 +157,11 @@ Future<void> getName() async {
 Future<void> getPosition() async {
   //여기에 api 통신 코드 작성
   String requestUrl = PositionURL;
-  try{
-
-    final response = await http.get(Uri.parse(requestUrl),
+  try {
+    final response = await http.get(
+      Uri.parse(requestUrl),
     );
-    if(response.statusCode == 200){
-
+    if (response.statusCode == 200) {
       // 성공적으로 데이터 가져오기
       final decodedData = utf8.decode(response.bodyBytes);
       final data = json.decode(decodedData);
@@ -165,12 +173,10 @@ Future<void> getPosition() async {
       // 오류 처리
       throw Exception('Failed to load data: ${response.statusCode}');
     }
-
-  } catch(e){
+  } catch (e) {
     print("1Error occurred: $e");
   }
 }
-
 
 String convertToKSTFormatted(String utcTime) {
   // UTC 시간을 DateTime 객체로 파싱
@@ -185,13 +191,13 @@ String convertToKSTFormatted(String utcTime) {
 }
 
 // 데이터 저장
-Future<void> saveShared(String name, String value) async{
+Future<void> saveShared(String name, String value) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(name, value); // 이거 await 필요 없을 것 같은데
 }
 
 // 데이터 로드
-Future<String?> loadShared(String name) async{
+Future<String?> loadShared(String name) async {
   final prefs = await SharedPreferences.getInstance();
   return prefs.getString(name);
 }
@@ -202,8 +208,6 @@ Future<void> clearSharedPreferences() async {
   await prefs.clear(); // 모든 데이터 초기화
   print("SharedPreferences 데이터가 초기화되었습니다.");
 }
-
-
 
 class AdManager {
   // singleton instance
@@ -226,30 +230,29 @@ class AdManager {
     this.secondScreenBAd,
     this.playersStatsBAd,
     this.statsofMatchesBAd,
-
   });
 
   // AdManager 객체 초기화
   factory AdManager.init() => instance = AdManager(
-    firstScreenAd: _loadBannerAd(),
-    secondScreenAd: _loadBannerAd(),
-    playersStatsAd: _loadBannerAd(),
-    statsofMatchesAd: _loadBannerAd(),
-    secondScreenBAd: _loadBannerAd(),
-    playersStatsBAd: _loadBannerAd(),
-    statsofMatchesBAd: _loadBannerAd(),
-  );
+        firstScreenAd: _loadBannerAd(),
+        secondScreenAd: _loadBannerAd(),
+        playersStatsAd: _loadBannerAd(),
+        statsofMatchesAd: _loadBannerAd(),
+        secondScreenBAd: _loadBannerAd(),
+        playersStatsBAd: _loadBannerAd(),
+        statsofMatchesBAd: _loadBannerAd(),
+      );
 }
-
-
 
 // BannerAd 객체를 로드하는 함수
 BannerAd _loadBannerAd() {
-  const String androidBannerAdUnitId ='ca-app-pub-3940256099942544/6300978111'; //광고 테스트 id
-  const String iosBannerAdUnitId = 'ca-app-pub-3940256099942544/2934735716'; // iOS 테스트 id
+  const String androidBannerAdUnitId =
+      'ca-app-pub-3940256099942544/6300978111'; //광고 테스트 id
+  const String iosBannerAdUnitId =
+      'ca-app-pub-3940256099942544/2934735716'; // iOS 테스트 id
 
   String adUnitId = androidBannerAdUnitId;
-  if(Platform.isIOS) adUnitId = iosBannerAdUnitId;
+  if (Platform.isIOS) adUnitId = iosBannerAdUnitId;
 
   return BannerAd(
     adUnitId: adUnitId,
@@ -259,26 +262,20 @@ BannerAd _loadBannerAd() {
   )..load();
 }
 
-
-
 class FullWidthBannerAd extends StatelessWidget {
   final BannerAd? bannerAd;
   final double sidePadding;
 
-  const FullWidthBannerAd({
-    super.key,
-    required this.bannerAd,
-    this.sidePadding = 0
-  });
+  const FullWidthBannerAd(
+      {super.key, required this.bannerAd, this.sidePadding = 0});
 
   @override
   Widget build(BuildContext context) {
-    if(bannerAd != null) {
+    if (bannerAd != null) {
       return SizedBox(
           width: MediaQuery.of(context).size.width - sidePadding * 2,
           height: bannerAd!.size.height.toDouble(),
-          child: AdWidget(ad: bannerAd!)
-      );
+          child: AdWidget(ad: bannerAd!));
     } else {
       return const SizedBox(width: 0, height: 0);
     }

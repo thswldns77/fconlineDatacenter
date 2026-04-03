@@ -7,12 +7,14 @@ import 'secondScreen.dart';
 import 'rank_webview.dart';
 import 'package:http/http.dart' as http; //http 패키지 임포트
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
   initApiEnv();
+  if (!hasApiKey) {
+    debugPrint(
+      '[config] API_KEY missing. Use --dart-define=API_KEY=... or --dart-define-from-file=.env',
+    );
+  }
   await MobileAds.instance.initialize();
   AdManager.init();
   runApp(const MyApp());

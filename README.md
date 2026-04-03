@@ -60,4 +60,21 @@ Nexon Open API로 유저 ID → 매치 목록 → 매치 상세를 수집하고,
 
 ```bash
 flutter pub get
-flutter run
+cp .env.example .env
+flutter run --dart-define-from-file=.env
+```
+
+## 환경 변수 (필수)
+
+앱은 컴파일 타임 `API_KEY`를 사용합니다. 다음 중 하나를 사용하세요.
+
+```bash
+# 1) 개별 define
+flutter run --dart-define=API_KEY=your_nexon_api_key
+
+# 2) 파일 기반 define
+cp .env.example .env
+flutter run --dart-define-from-file=.env
+```
+
+`.env`는 로컬 전용 파일로 유지하고 커밋하지 않습니다.

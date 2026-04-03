@@ -40,7 +40,6 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  flutter_dotenv: ^6.0.0
   google_fonts: ^6.2.1
   webview_flutter: ^4.10.0
 
@@ -104,7 +103,6 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/ # 앱에서 사용하는 에셋 파일 디렉터리 명시
-    - .env
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

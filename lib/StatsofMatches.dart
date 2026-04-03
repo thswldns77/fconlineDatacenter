@@ -5,19 +5,23 @@ import 'package:flutter_fconline/analytics_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Statsofmatches extends StatelessWidget {
+  final String nickname;
+  final Map<String, String> matchDetails; // match_id, details
+  final Map<String, List<String>> several_match_ids; // nickname, match_ids
+  final double font_size;
 
-  String nickname = '';
-  Map<String, String> matchDetails = {}; // match_id, details
-  Map<String, List<String>> several_match_ids= {}; // nickname, match_ids
-  double font_size = 20;
-
-  Statsofmatches({required this.nickname, required this.several_match_ids, required this.matchDetails});
+  const Statsofmatches({
+    super.key,
+    required this.nickname,
+    required this.several_match_ids,
+    required this.matchDetails,
+    this.font_size = 20,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text('FC Online Data Center')),
+      appBar: AppBar(title: Text('FC Online Data Center')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
@@ -39,7 +43,8 @@ class Statsofmatches extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const Icon(Icons.query_stats, color: Color(0xFF1A2E4F)),
+                          const Icon(Icons.query_stats,
+                              color: Color(0xFF1A2E4F)),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -74,20 +79,25 @@ class Statsofmatches extends StatelessWidget {
   }
 }
 
-
 class statsofmatches extends StatefulWidget {
   final String nickname;
-  Map<String, String> matchDetails; // match_id, details
-  Map<String, List<String>> several_match_ids; // nickname, match_ids
+  final Map<String, String> matchDetails; // match_id, details
+  final Map<String, List<String>> several_match_ids; // nickname, match_ids
 
-  statsofmatches({required this.nickname, required this.matchDetails, required this.several_match_ids}); // 생성자로 값 전달
+  const statsofmatches({
+    super.key,
+    required this.nickname,
+    required this.matchDetails,
+    required this.several_match_ids,
+  }); // 생성자로 값 전달
 
   @override
-  _statsofmatches createState() =>  _statsofmatches();
+  _statsofmatches createState() => _statsofmatches();
 }
+
 class _statsofmatches extends State<statsofmatches> {
   List<String> matchids = [];
-  String name ="";
+  String name = "";
   Map<String, double>? previousStats = {};
   String choice = '';
   Set<String> playerName = {};
@@ -102,19 +112,15 @@ class _statsofmatches extends State<statsofmatches> {
     g(matchids);
   }
 
-
   void g(List<String> matchids) {
     for (String m in matchids) {
       String? details = widget.matchDetails[m];
       final matchInfo = json.decode(details as String);
       Calculate(matchInfo);
     }
-
-
   }
 
   Future<void> Calculate(final matchInfo) async {
-
     var players = matchInfo['player'];
 
     for (int i = 0; i < 18; i++) {
@@ -122,29 +128,30 @@ class _statsofmatches extends State<statsofmatches> {
       final spid = player['spId'];
       name = playerNameDictionary[spid]!;
       final po = player['spPosition'];
-      final pos =  playerPositionDictionary[po]!;
+      final pos = playerPositionDictionary[po]!;
       nameToPosition.putIfAbsent(name, () => pos);
       setState(() {
         playerData.update(
           name,
-              (existingStats) => processPlayerStats(player['status'], existingStats),
+          (existingStats) =>
+              processPlayerStats(player['status'], existingStats),
           ifAbsent: () => processPlayerStats(player['status'], null),
         );
         playerName.add(name);
-
       });
     }
     setState(() {
       choice = playerName.first;
       selectedPlayer = choice;
     });
-
   }
+
   @override
   Widget build(BuildContext context) {
     // 플레이어 이름을 '평균 평점' 기준으로 내림차순 정렬
     List<String> sortedPlayerNames = playerName.toList()
-      ..sort((a, b) => (playerData[b]?['평균 평점'] ?? 0).compareTo(playerData[a]?['평균 평점'] ?? 0));
+      ..sort((a, b) => (playerData[b]?['평균 평점'] ?? 0)
+          .compareTo(playerData[a]?['평균 평점'] ?? 0));
 
     return Column(
       children: [
@@ -183,7 +190,8 @@ class _statsofmatches extends State<statsofmatches> {
                 SizedBox(height: 10),
                 ...playerData[selectedPlayer!]!.entries.map((entry) {
                   return Container(
-                    padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                    padding:
+                        EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -203,7 +211,8 @@ class _statsofmatches extends State<statsofmatches> {
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10.0, vertical: 4.0),
                           decoration: BoxDecoration(
                             color: Colors.blue.shade50,
                             borderRadius: BorderRadius.circular(10),
@@ -228,10 +237,12 @@ class _statsofmatches extends State<statsofmatches> {
       ],
     );
   }
-
 }
 
-Map<String, double> processPlayerStats(Map<String, dynamic> rawStats, Map<String, double>? previousStats,) {
+Map<String, double> processPlayerStats(
+  Map<String, dynamic> rawStats,
+  Map<String, double>? previousStats,
+) {
   Map<String, double> processedStats = {};
 
   // 상수로 키 정의
@@ -249,7 +260,8 @@ Map<String, double> processPlayerStats(Map<String, dynamic> rawStats, Map<String
   }
 
   // Helper function: 평균 계산
-  double calculateAverage(double previousAverage, double currentValue, double games) {
+  double calculateAverage(
+      double previousAverage, double currentValue, double games) {
     return (previousAverage * (games - 1) + currentValue) / games;
   }
 
@@ -282,7 +294,7 @@ Map<String, double> processPlayerStats(Map<String, dynamic> rawStats, Map<String
 
   // 누적 통계 평균 계산
   Map<String, String> cumulativeStatsData = {
-    '슛 수' : 'shoot',
+    '슛 수': 'shoot',
     '골': 'goal',
     '어시스트': 'assist',
     '드리블 거리': 'dribble',

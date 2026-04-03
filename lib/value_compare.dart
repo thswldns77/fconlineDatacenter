@@ -1,5 +1,3 @@
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_fconline/function.dart';
 import 'package:flutter_fconline/secondScreen.dart';
@@ -11,15 +9,17 @@ class ValueCompare extends StatelessWidget {
   final String nickname2;
   final String nickname3;
   final String nickname4;
-  ValueCompare({required this.nickname, required this.nickname2, required this.nickname3,required this.nickname4, });
-
+  ValueCompare({
+    required this.nickname,
+    required this.nickname2,
+    required this.nickname3,
+    required this.nickname4,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text('FC Online Data Center')
-      ),
+      appBar: AppBar(title: Text('FC Online Data Center')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -53,23 +53,26 @@ class ValueCompare extends StatelessWidget {
     );
   }
 }
+
 class valueComparison extends StatefulWidget {
   final String nickname;
   final String nickname2;
   final String nickname3;
   final String nickname4;
 
-  valueComparison({required this.nickname, required this.nickname2,
-    required this.nickname3, required this.nickname4}); // 생성자로 값 전달
+  valueComparison(
+      {required this.nickname,
+      required this.nickname2,
+      required this.nickname3,
+      required this.nickname4}); // 생성자로 값 전달
 
   @override
-  _valueComparison createState() =>  _valueComparison();
+  _valueComparison createState() => _valueComparison();
 }
 
 class _valueComparison extends State<valueComparison> {
-
-  String nickname ="";
-  String nickname2 ="";
+  String nickname = "";
+  String nickname2 = "";
 
   List<Map<String, dynamic>> comparisonData = [];
   bool showGraph_compare = false;
@@ -78,7 +81,8 @@ class _valueComparison extends State<valueComparison> {
 
   String? choice;
 
-  List<Map<String, dynamic>> compare(Map<String, double> player1, Map<String, double> player2){
+  List<Map<String, dynamic>> compare(
+      Map<String, double> player1, Map<String, double> player2) {
     List<Map<String, dynamic>> comparisonData = player1.keys.map((key) {
       double player1_data = player1[key] ?? 0.0;
       double player2_data = player2[key] ?? 0.0;
@@ -107,13 +111,13 @@ class _valueComparison extends State<valueComparison> {
 
   @override
   Widget build(BuildContext context) {
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           "지표 선택",
-          style: GoogleFonts.ibmPlexSans(fontSize: 16, fontWeight: FontWeight.w600),
+          style: GoogleFonts.ibmPlexSans(
+              fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
         Row(
@@ -121,7 +125,7 @@ class _valueComparison extends State<valueComparison> {
             Expanded(
               child: Spinner(
                 items: rateData,
-                onChanged:  (value) {
+                onChanged: (value) {
                   choice = value;
                   print('Selected value: $value');
                 },
@@ -141,7 +145,8 @@ class _valueComparison extends State<valueComparison> {
         const SizedBox(height: 20),
         Text(
           "유저 비교",
-          style: GoogleFonts.ibmPlexSans(fontSize: 16, fontWeight: FontWeight.w600),
+          style: GoogleFonts.ibmPlexSans(
+              fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
         Row(
@@ -176,7 +181,7 @@ class _valueComparison extends State<valueComparison> {
                   comparisonData = compare(player1_g, player2_g);
                   showGraph_compare = true;
                 });
-                if(showGraph_compare)
+                if (showGraph_compare)
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
@@ -185,7 +190,6 @@ class _valueComparison extends State<valueComparison> {
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
                       );
-
 
                       const contentTextStyle = TextStyle(
                         fontSize: 14,
@@ -205,10 +209,26 @@ class _valueComparison extends State<valueComparison> {
                           ),
                           child: Row(
                             children: [
-                              Expanded(flex: 3, child: Text('스탯 이름', textAlign: TextAlign.center, style: headerTextStyle)),
-                              Expanded(flex: 2, child: Text(nickname, textAlign: TextAlign.center, style: headerTextStyle)),
-                              Expanded(flex: 2, child: Text(nickname2, textAlign: TextAlign.center, style: headerTextStyle)),
-                              Expanded(flex: 2, child: Text('차이', textAlign: TextAlign.center, style: headerTextStyle)),
+                              Expanded(
+                                  flex: 3,
+                                  child: Text('스탯 이름',
+                                      textAlign: TextAlign.center,
+                                      style: headerTextStyle)),
+                              Expanded(
+                                  flex: 2,
+                                  child: Text(nickname,
+                                      textAlign: TextAlign.center,
+                                      style: headerTextStyle)),
+                              Expanded(
+                                  flex: 2,
+                                  child: Text(nickname2,
+                                      textAlign: TextAlign.center,
+                                      style: headerTextStyle)),
+                              Expanded(
+                                  flex: 2,
+                                  child: Text('차이',
+                                      textAlign: TextAlign.center,
+                                      style: headerTextStyle)),
                             ],
                           ),
                         );
@@ -227,9 +247,23 @@ class _valueComparison extends State<valueComparison> {
                           ),
                           child: Row(
                             children: [
-                              Expanded(flex: 3, child: Text(entry['key'], textAlign: TextAlign.center, style: contentTextStyle)),
-                              Expanded(flex: 2, child: Text(entry['player1'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
-                              Expanded(flex: 2, child: Text(entry['player2'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
+                              Expanded(
+                                  flex: 3,
+                                  child: Text(entry['key'],
+                                      textAlign: TextAlign.center,
+                                      style: contentTextStyle)),
+                              Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                      entry['player1'].toStringAsFixed(1),
+                                      textAlign: TextAlign.center,
+                                      style: contentTextStyle)),
+                              Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                      entry['player2'].toStringAsFixed(1),
+                                      textAlign: TextAlign.center,
+                                      style: contentTextStyle)),
                               Expanded(
                                 flex: 2,
                                 child: Text(
@@ -239,8 +273,8 @@ class _valueComparison extends State<valueComparison> {
                                     color: entry['difference'] > 0
                                         ? Colors.red.shade700
                                         : entry['difference'] < 0
-                                        ? Colors.blue.shade700
-                                        : Colors.black,
+                                            ? Colors.blue.shade700
+                                            : Colors.black,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -254,7 +288,10 @@ class _valueComparison extends State<valueComparison> {
                         backgroundColor: Colors.white,
                         title: Text(
                           '비교',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue.shade900),
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue.shade900),
                         ),
                         content: SizedBox(
                           height: 500,
@@ -264,7 +301,9 @@ class _valueComparison extends State<valueComparison> {
                               Expanded(
                                 child: SingleChildScrollView(
                                   child: Column(
-                                    children: comparisonData.map<Widget>(buildStatRow).toList(),
+                                    children: comparisonData
+                                        .map<Widget>(buildStatRow)
+                                        .toList(),
                                   ),
                                 ),
                               ),
@@ -278,7 +317,10 @@ class _valueComparison extends State<valueComparison> {
                             },
                             child: Text(
                               '닫기',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue.shade700),
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue.shade700),
                             ),
                           ),
                         ],
@@ -291,7 +333,6 @@ class _valueComparison extends State<valueComparison> {
           ],
         ),
       ],
-
     );
   }
 }

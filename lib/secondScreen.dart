@@ -6,21 +6,22 @@ import 'package:flutter_fconline/value_compare.dart';
 import 'package:http/http.dart' as http; //http 패키지 임포트
 import 'package:flutter_fconline/function.dart';
 
-
 final String API_URL = "https://open.api.nexon.com/fconline/v1/id";
-final String match_url = "https://open.api.nexon.com/fconline/v1/user/match?ouid=";
-final String match_detail = "https://open.api.nexon.com/fconline/v1/match-detail?matchid=";
+final String match_url =
+    "https://open.api.nexon.com/fconline/v1/user/match?ouid=";
+final String match_detail =
+    "https://open.api.nexon.com/fconline/v1/match-detail?matchid=";
 
 Map<String, String> matchDetails = {}; // match_id+'0' or +'1', details
-Map<String, List<String>> several_match_ids= {}; // nickname, match_ids +'0' or +'1'
+Map<String, List<String>> several_match_ids =
+    {}; // nickname, match_ids +'0' or +'1'
 Map<String, Map<String, double>> indexes = {}; // index, [nickname, rate]
 Map<String, Map<String, double>> nameAndrates = {}; // nickname, [index, rates]
-Map<String, String> time_opponent_data = {}; // match_id+'0' or +'1, time opponent result
+Map<String, String> time_opponent_data =
+    {}; // match_id+'0' or +'1, time opponent result
 
 List<String> victory = []; // matchid
 List<String> defeat = []; // matchid
-
-
 
 List<String> rateData = [
   "슛 수",
@@ -40,6 +41,7 @@ List<String> rateData = [
 ];
 
 double? font_size = 10;
+
 class SecondScreen extends StatelessWidget {
   final String nickname;
   final String gameType;
@@ -49,7 +51,14 @@ class SecondScreen extends StatelessWidget {
   final String nickname4;
   final int? matchType;
 
-  SecondScreen({required this.nickname, required this.gameType, required this.gameCount, required this.nickname2, required this.nickname3,required this.nickname4, required this.matchType});
+  SecondScreen(
+      {required this.nickname,
+      required this.gameType,
+      required this.gameCount,
+      required this.nickname2,
+      required this.nickname3,
+      required this.nickname4,
+      required this.matchType});
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +124,8 @@ class SecondScreen extends StatelessWidget {
     );
   }
 }
-class GraphExample extends StatefulWidget {
 
+class GraphExample extends StatefulWidget {
   final String nickname;
   final String nickname2;
   final String nickname3;
@@ -126,8 +135,15 @@ class GraphExample extends StatefulWidget {
   final int? gameCount;
   final int? matchType;
 
-  GraphExample({required this.nickname, required this.nickname2,
-    required this.nickname3, required this.nickname4, required this.gameResult, required this.matchType, required this.gameCount,}); // 생성자로 값 전달
+  GraphExample({
+    required this.nickname,
+    required this.nickname2,
+    required this.nickname3,
+    required this.nickname4,
+    required this.gameResult,
+    required this.matchType,
+    required this.gameCount,
+  }); // 생성자로 값 전달
 
   @override
   _GraphExampleState createState() => _GraphExampleState();
@@ -224,13 +240,12 @@ class _InfoChip extends StatelessWidget {
 
 class _GraphExampleState extends State<GraphExample> {
   bool showGraph = false; // 그래프 표시 여부
-  String nickname ="";
+  String nickname = "";
   bool multiplayer = true;
   List<Map<String, dynamic>> comparisonData = [];
   bool showGraph_compare = false;
   Map<String, double> player1_g = {};
   Map<String, double> player2_g = {};
-
 
   Map<String, double> victoryRates = {};
   Map<String, double> defeatRates = {};
@@ -240,7 +255,8 @@ class _GraphExampleState extends State<GraphExample> {
   bool _isSummaryLoading = true;
   int _pendingLoads = 0;
 
-  List<Map<String, dynamic>> compare(Map<String, double> victoryRates, Map<String, double> defeatRates){
+  List<Map<String, dynamic>> compare(
+      Map<String, double> victoryRates, Map<String, double> defeatRates) {
     List<Map<String, dynamic>> comparisonData = victoryRates.keys.map((key) {
       double victoryValue = victoryRates[key] ?? 0.0;
       double defeatValue = defeatRates[key] ?? 0.0;
@@ -316,18 +332,17 @@ class _GraphExampleState extends State<GraphExample> {
     );
   }
 
-
   @override
   void initState() {
     super.initState();
 
     matchDetails = {}; // match_id, details
-    several_match_ids= {}; // nickname, match_ids
+    several_match_ids = {}; // nickname, match_ids
     indexes = {}; // index, [nickname, rate]
     nameAndrates = {}; // nickname, [index, rates]
     time_opponent_data = {}; // match_id, time opponent result
 
-    for(int i = 0; i < rateData.length; i++){
+    for (int i = 0; i < rateData.length; i++) {
       indexes[rateData[i]] = {};
     }
     final targets = <String>[
@@ -353,14 +368,13 @@ class _GraphExampleState extends State<GraphExample> {
   }
 
   Future<void> loadData(String nickname) async {
-
-    try{
+    try {
       String id = await loadUserId(nickname); // 첫 번째 API 호출
 
       await loadgetMatchId(id, nickname); // 두 번째 API 호출
-    }catch(e){
+    } catch (e) {
       print("Error loading data: $e");
-    } finally{
+    } finally {
       _pendingLoads -= 1;
       if (_pendingLoads <= 0 && mounted) {
         setState(() {
@@ -368,7 +382,6 @@ class _GraphExampleState extends State<GraphExample> {
         });
       }
     }
-
   }
 
   Future<String> loadUserId(String nickname) async {
@@ -377,10 +390,10 @@ class _GraphExampleState extends State<GraphExample> {
   }
 
   Future<void> loadgetMatchId(String id, String nickname) async {
-    await getMatchId(id, widget.gameResult, widget.gameCount, nickname, widget.matchType, context);
+    await getMatchId(id, widget.gameResult, widget.gameCount, nickname,
+        widget.matchType, context);
     chartData(nickname);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -472,7 +485,6 @@ class _GraphExampleState extends State<GraphExample> {
         ] else ...[
           const SizedBox(height: 8),
         ],
-
         Card(
           elevation: 2,
           margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -489,16 +501,21 @@ class _GraphExampleState extends State<GraphExample> {
                           MaterialPageRoute(
                             builder: (context) => PlayersStats(
                               nickname: nickname,
-                              several_match_ids: several_match_ids, //  nickname, match_ids +'0' or +'1'
-                              matchDetails: matchDetails,           // match_id+'0' or +'1', details
-                              time_opponent_data: time_opponent_data, // match_id+'0' or +'1, time opponent result
+                              several_match_ids:
+                                  several_match_ids, //  nickname, match_ids +'0' or +'1'
+                              matchDetails:
+                                  matchDetails, // match_id+'0' or +'1', details
+                              time_opponent_data:
+                                  time_opponent_data, // match_id+'0' or +'1, time opponent result
                             ),
                           ),
                         );
                       },
                       child: Text(' 한 경기 선수 스탯'),
                     ),
-                    SizedBox(width: 15,),
+                    SizedBox(
+                      width: 15,
+                    ),
                     ElevatedButton(
                       onPressed: () {
                         Navigator.push(
@@ -520,7 +537,6 @@ class _GraphExampleState extends State<GraphExample> {
             ),
           ),
         ),
-
         if (showResultCompare)
           Card(
             elevation: 2,
@@ -534,8 +550,10 @@ class _GraphExampleState extends State<GraphExample> {
                       setState(() {
                         vic = getResult();
                         def = victory.length - vic;
-                        victoryRates = cal_vic_deaf(matchDetails, victory, widget.nickname); // 이건 문제가 없음
-                        defeatRates = cal_vic_deaf(matchDetails, defeat, widget.nickname); // 이게 문제가 남
+                        victoryRates = cal_vic_deaf(matchDetails, victory,
+                            widget.nickname); // 이건 문제가 없음
+                        defeatRates = cal_vic_deaf(
+                            matchDetails, defeat, widget.nickname); // 이게 문제가 남
                         comparisonData = compare(victoryRates, defeatRates);
 
                         showDialog(
@@ -547,7 +565,6 @@ class _GraphExampleState extends State<GraphExample> {
                               color: Colors.black,
                             );
 
-
                             const contentTextStyle = TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -555,7 +572,8 @@ class _GraphExampleState extends State<GraphExample> {
 
                             Widget buildHeaderRow() {
                               return Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8.0),
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
@@ -566,10 +584,26 @@ class _GraphExampleState extends State<GraphExample> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Expanded(flex: 3, child: Text('스탯 이름', textAlign: TextAlign.center, style: headerTextStyle)),
-                                    Expanded(flex: 2, child: Text('승', textAlign: TextAlign.center, style: headerTextStyle)),
-                                    Expanded(flex: 2, child: Text('패', textAlign: TextAlign.center, style: headerTextStyle)),
-                                    Expanded(flex: 2, child: Text('차이', textAlign: TextAlign.center, style: headerTextStyle)),
+                                    Expanded(
+                                        flex: 3,
+                                        child: Text('스탯 이름',
+                                            textAlign: TextAlign.center,
+                                            style: headerTextStyle)),
+                                    Expanded(
+                                        flex: 2,
+                                        child: Text('승',
+                                            textAlign: TextAlign.center,
+                                            style: headerTextStyle)),
+                                    Expanded(
+                                        flex: 2,
+                                        child: Text('패',
+                                            textAlign: TextAlign.center,
+                                            style: headerTextStyle)),
+                                    Expanded(
+                                        flex: 2,
+                                        child: Text('차이',
+                                            textAlign: TextAlign.center,
+                                            style: headerTextStyle)),
                                   ],
                                 ),
                               );
@@ -577,7 +611,8 @@ class _GraphExampleState extends State<GraphExample> {
 
                             Widget buildStatRow(Map<String, dynamic> entry) {
                               return Container(
-                                padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 10.0, horizontal: 8.0),
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
@@ -588,9 +623,23 @@ class _GraphExampleState extends State<GraphExample> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Expanded(flex: 3, child: Text(entry['key'], textAlign: TextAlign.center, style: contentTextStyle)),
-                                    Expanded(flex: 2, child: Text(entry['victory'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
-                                    Expanded(flex: 2, child: Text(entry['defeat'].toStringAsFixed(1), textAlign: TextAlign.center, style: contentTextStyle)),
+                                    Expanded(
+                                        flex: 3,
+                                        child: Text(entry['key'],
+                                            textAlign: TextAlign.center,
+                                            style: contentTextStyle)),
+                                    Expanded(
+                                        flex: 2,
+                                        child: Text(
+                                            entry['victory'].toStringAsFixed(1),
+                                            textAlign: TextAlign.center,
+                                            style: contentTextStyle)),
+                                    Expanded(
+                                        flex: 2,
+                                        child: Text(
+                                            entry['defeat'].toStringAsFixed(1),
+                                            textAlign: TextAlign.center,
+                                            style: contentTextStyle)),
                                     Expanded(
                                       flex: 2,
                                       child: Text(
@@ -600,8 +649,8 @@ class _GraphExampleState extends State<GraphExample> {
                                           color: entry['difference'] > 0
                                               ? Colors.red.shade700
                                               : entry['difference'] < 0
-                                              ? Colors.blue.shade700
-                                              : Colors.black,
+                                                  ? Colors.blue.shade700
+                                                  : Colors.black,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -627,7 +676,9 @@ class _GraphExampleState extends State<GraphExample> {
                                     Expanded(
                                       child: SingleChildScrollView(
                                         child: Column(
-                                          children: comparisonData.map<Widget>(buildStatRow).toList(),
+                                          children: comparisonData
+                                              .map<Widget>(buildStatRow)
+                                              .toList(),
                                         ),
                                       ),
                                     ),
@@ -641,14 +692,16 @@ class _GraphExampleState extends State<GraphExample> {
                                   },
                                   child: Text(
                                     '닫기',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue.shade700),
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.blue.shade700),
                                   ),
                                 ),
                               ],
                             );
                           },
                         );
-
                       });
                     },
                     child: const Text('      승패 비교     '),
@@ -661,13 +714,14 @@ class _GraphExampleState extends State<GraphExample> {
       ],
     );
   }
+
   int getResult() {
     int a = 0;
-    for(int i = 0; i < victory.length; i++){
-      String? d =  matchDetails[victory[i]];
+    for (int i = 0; i < victory.length; i++) {
+      String? d = matchDetails[victory[i]];
       final matchInfo = json.decode(d as String);
 
-      if(matchInfo['nickname'] == widget.nickname){
+      if (matchInfo['nickname'] == widget.nickname) {
         a++;
       }
     }
@@ -728,12 +782,13 @@ class _StatChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Text(
         "$label $value",
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+        style:
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
       ),
     );
   }
@@ -758,10 +813,20 @@ class _OverallStatsCard extends StatelessWidget {
         spacing: 10,
         runSpacing: 8,
         children: [
-          _StatChip(label: "골전환율", value: stats.goalConversion.round(), color: Colors.deepOrange),
-          _StatChip(label: "패스성공률", value: stats.passSuccess.round(), color: Colors.teal),
-          _StatChip(label: "승률", value: stats.winRate.round(), color: Colors.indigo),
-          _StatChip(label: "점유율", value: stats.possession.round(), color: Colors.green),
+          _StatChip(
+              label: "골전환율",
+              value: stats.goalConversion.round(),
+              color: Colors.deepOrange),
+          _StatChip(
+              label: "패스성공률",
+              value: stats.passSuccess.round(),
+              color: Colors.teal),
+          _StatChip(
+              label: "승률", value: stats.winRate.round(), color: Colors.indigo),
+          _StatChip(
+              label: "점유율",
+              value: stats.possession.round(),
+              color: Colors.green),
         ],
       ),
     );
@@ -874,7 +939,6 @@ class _OverallStats {
         possession = 0;
 }
 
-
 //팝업창 - 비교
 void showMyDialog(BuildContext context, String choice) {
   Map<String, double>? comparison = indexes[choice];
@@ -897,7 +961,8 @@ void showMyDialog(BuildContext context, String choice) {
             child: Column(
               children: comparison!.entries.map((entry) {
                 return Container(
-                  padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
@@ -952,7 +1017,6 @@ void showMyDialog(BuildContext context, String choice) {
       );
     },
   );
-
 }
 
 Future<String> UserId(BuildContext context, String nickname) async {
@@ -992,7 +1056,6 @@ Future<String> UserId(BuildContext context, String nickname) async {
   }
 }
 
-
 void _showErrorDialog(BuildContext context, String message) {
   showDialog(
     context: context,
@@ -1000,8 +1063,8 @@ void _showErrorDialog(BuildContext context, String message) {
       return AlertDialog(
         title: Text("알림"),
         content: Text(
-            message,
-            style: TextStyle(fontSize: 16), // 메시지의 크기 조정
+          message,
+          style: TextStyle(fontSize: 16), // 메시지의 크기 조정
         ),
         actions: [
           TextButton(
@@ -1017,77 +1080,75 @@ void _showErrorDialog(BuildContext context, String message) {
   );
 }
 
-
-Future getMatchId(String id, String gametype, int? gameCount, String nickname, int? matchType, BuildContext context) async {
-
+Future getMatchId(String id, String gametype, int? gameCount, String nickname,
+    int? matchType, BuildContext context) async {
   victory = [];
   defeat = [];
-  String requestUrl = '${match_url}${id}&matchtype=${matchType}&offset=0&limit=100';
-  try{
-    final response = await http.get(Uri.parse(requestUrl),
-        headers: {
-          'x-nxopen-api-key' : '$API_KEY',
-        });
-    if(response.statusCode == 200){
-
+  String requestUrl =
+      '${match_url}${id}&matchtype=${matchType}&offset=0&limit=100';
+  try {
+    final response = await http.get(Uri.parse(requestUrl), headers: {
+      'x-nxopen-api-key': '$API_KEY',
+    });
+    if (response.statusCode == 200) {
       // 성공적으로 데이터 가져오기
       String data = response.body;
       int n = 0;
       final datajson = jsonDecode(data);
-      for(int i = 0; i < 100; i++){
+      for (int i = 0; i < 100; i++) {
         final matchid = datajson[i];
-        if(n >= gameCount!) break;
-        var player1 = await loadShared(matchid+"0");
-        var player2 = await loadShared(matchid+"1");
+        if (n >= gameCount!) break;
+        var player1 = await loadShared(matchid + "0");
+        var player2 = await loadShared(matchid + "1");
         var time = await loadShared("0" + matchid); // time,opponent
-        if(player1 != null && player2 != null && time != null){
-          time_opponent_data.putIfAbsent(matchid+"0", () => time);
-          time_opponent_data.putIfAbsent(matchid+"1", () => time);
+        if (player1 != null && player2 != null && time != null) {
+          time_opponent_data.putIfAbsent(matchid + "0", () => time);
+          time_opponent_data.putIfAbsent(matchid + "1", () => time);
           final player1_data = json.decode(player1);
           final player2_data = json.decode(player2);
 
-          if(player1_data['nickname'] == nickname){
-
-            if(gametype != '모든 경기' && player1_data['matchDetail']['matchResult'] != gametype){
+          if (player1_data['nickname'] == nickname) {
+            if (gametype != '모든 경기' &&
+                player1_data['matchDetail']['matchResult'] != gametype) {
               continue;
             }
 
-            if(player1_data['matchDetail']['matchResult'] == '승'){
-              victory.add(matchid+"0");
-              defeat.add(matchid+"1");
-            }else if(player1_data['matchDetail']['matchResult'] == '패'){
-              victory.add(matchid+"1");
-              defeat.add(matchid+"0");
+            if (player1_data['matchDetail']['matchResult'] == '승') {
+              victory.add(matchid + "0");
+              defeat.add(matchid + "1");
+            } else if (player1_data['matchDetail']['matchResult'] == '패') {
+              victory.add(matchid + "1");
+              defeat.add(matchid + "0");
             }
 
-            matchDetails.putIfAbsent(matchid+"0", () => player1);
-            matchDetails.putIfAbsent(matchid+"1", () => player2);
+            matchDetails.putIfAbsent(matchid + "0", () => player1);
+            matchDetails.putIfAbsent(matchid + "1", () => player2);
 
-            print('${matchid}----->${n+1}번째 - 이미');
+            print('${matchid}----->${n + 1}번째 - 이미');
             several_match_ids[nickname]?.add(matchid + "0");
             n++;
-          }else{
-            if(gametype != '모든 경기' && player2_data['matchDetail']['matchResult'] != gametype){
+          } else {
+            if (gametype != '모든 경기' &&
+                player2_data['matchDetail']['matchResult'] != gametype) {
               continue;
             }
             // 이거 그냥 바로 detail까지 가져와도 될 듯?
-            if(player2_data['matchDetail']['matchResult'] == '승'){
-              victory.add(matchid+"1");
-              defeat.add(matchid+"0");
-            }else if(player2_data['matchDetail']['matchResult'] == '패'){
-              victory.add(matchid+"0");
-              defeat.add(matchid+"1");
+            if (player2_data['matchDetail']['matchResult'] == '승') {
+              victory.add(matchid + "1");
+              defeat.add(matchid + "0");
+            } else if (player2_data['matchDetail']['matchResult'] == '패') {
+              victory.add(matchid + "0");
+              defeat.add(matchid + "1");
             }
 
-            matchDetails.putIfAbsent(matchid+"0", () => player1);
-            matchDetails.putIfAbsent(matchid+"1", () => player2);
-            print('${matchid}----->${n+1}번째 - 이미');
+            matchDetails.putIfAbsent(matchid + "0", () => player1);
+            matchDetails.putIfAbsent(matchid + "1", () => player2);
+            print('${matchid}----->${n + 1}번째 - 이미');
             several_match_ids[nickname]?.add(matchid + "1");
             n++;
           }
-
-        }else if(await WantResult(matchid, nickname, gametype)){
-          print('${matchid}----->${n+1}번째');
+        } else if (await WantResult(matchid, nickname, gametype)) {
+          print('${matchid}----->${n + 1}번째');
           n++;
         }
       }
@@ -1095,15 +1156,14 @@ Future getMatchId(String id, String gametype, int? gameCount, String nickname, i
       // 오류 처리
       throw Exception('Failed to load data: ${response.statusCode}');
     }
-
-  } catch(e){
+  } catch (e) {
     print("2Error occurred: $e");
     return 'Error: $e';
   }
 }
 
-
-Future<bool> WantResult(String matchid, String nickname, String gametype) async {
+Future<bool> WantResult(
+    String matchid, String nickname, String gametype) async {
   int waitTime = 1000; // 초기 대기 시간 (밀리초 단위)
   int attempt = 1;
 
@@ -1127,21 +1187,12 @@ Future<bool> WantResult(String matchid, String nickname, String gametype) async 
         Map<String, dynamic> matchInfo = allJson['matchInfo'][0];
         Map<String, dynamic> matchInfo_opponent = allJson['matchInfo'][1];
 
-        // 상대방
-        String opponent = allJson['matchInfo'][1]['nickname'];
-
         if (matchInfo['nickname'] != nickname) {
-
           storeType = "1"; // '0' + 1 = '1'?
           storeType_opponent = "0";
 
-
           matchInfo = allJson['matchInfo'][1];
           matchInfo_opponent = allJson['matchInfo'][0];
-          // 상대방
-          opponent = allJson['matchInfo'][0]['nickname'];
-
-
         }
         String player1 = json.encode(matchInfo);
         String player2 = json.encode(matchInfo_opponent);
@@ -1152,28 +1203,28 @@ Future<bool> WantResult(String matchid, String nickname, String gametype) async 
           return false;
         } else if (gametype == '모든 경기' || gametype == myResult) {
           // 캐시 저장 (추후 처리)
-          String myId = matchid+storeType;
-          String opponentId = matchid+storeType_opponent;
+          String myId = matchid + storeType;
+          String opponentId = matchid + storeType_opponent;
 
           saveShared(myId, player1);
           saveShared(opponentId, player2);
 
-
           // 경기 날짜 & 상대방 확인
           int o = allJson['matchInfo'][0]['shoot']['goalTotalDisplay'];
           int t = allJson['matchInfo'][1]['shoot']['goalTotalDisplay'];
-          String time_opponet = convertToKSTFormatted(allJson['matchDate']) + " ${allJson['matchInfo'][0]['nickname']} vs ${allJson['matchInfo'][1]['nickname']} ${o}:${t} ${myResult}"; // 간단한 연결은 StringBuffer 안써도 됨
+          String time_opponet = convertToKSTFormatted(allJson['matchDate']) +
+              " ${allJson['matchInfo'][0]['nickname']} vs ${allJson['matchInfo'][1]['nickname']} ${o}:${t} ${myResult}"; // 간단한 연결은 StringBuffer 안써도 됨
           matchDetails.putIfAbsent(myId, () => player1);
           matchDetails.putIfAbsent(opponentId, () => player2);
 
-          time_opponent_data.putIfAbsent(matchid+"0", () => time_opponet);
-          time_opponent_data.putIfAbsent(matchid+"1", () => time_opponet);
+          time_opponent_data.putIfAbsent(matchid + "0", () => time_opponet);
+          time_opponent_data.putIfAbsent(matchid + "1", () => time_opponet);
           saveShared("0" + matchid, time_opponet);
 
-          if(myResult == '승'){
+          if (myResult == '승') {
             victory.add(myId);
             defeat.add(opponentId);
-          }else if(myResult =='패'){
+          } else if (myResult == '패') {
             defeat.add(myId);
             victory.add(opponentId);
           }
@@ -1214,7 +1265,7 @@ Future<bool> WantResult(String matchid, String nickname, String gametype) async 
   }
 }
 
-void chartData(String nickname){
+void chartData(String nickname) {
   List<String> matchIds = several_match_ids[nickname]!;
   // 해당 지표가 경기에 한 번이라도 나온 경기 수 (한 번도 해당 지표가 경기 중에 나오지 않는다면 그건 성공률 계산 제외)
   List<String> countData = [
@@ -1232,31 +1283,50 @@ void chartData(String nickname){
   ];
 
   List<String> shootData = [
-    "shootTotal", "effectiveShootTotal", "shootOutScore", "goalTotal", "goalTotalDisplay",
-    "ownGoal", "shootHeading", "shootFreekick", "goalFreekick", "shootInPenalty",
-    "goalInPenalty", "shootOutPenalty", "goalOutPenalty", "shootPenaltyKick", "goalPenaltyKick"
+    "shootTotal",
+    "effectiveShootTotal",
+    "shootOutScore",
+    "goalTotal",
+    "goalTotalDisplay",
+    "ownGoal",
+    "shootHeading",
+    "shootFreekick",
+    "goalFreekick",
+    "shootInPenalty",
+    "goalInPenalty",
+    "shootOutPenalty",
+    "goalOutPenalty",
+    "shootPenaltyKick",
+    "goalPenaltyKick"
   ];
 // 패스 관련 데이터
   List<String> passData = [
-    "passTry", "passSuccess",
-    "shortPassTry", "shortPassSuccess",
-    "longPassTry", "longPassSuccess",
-    "bouncingLobPassTry", "bouncingLobPassSuccess",
-    "drivenGroundPassTry", "drivenGroundPassSuccess",
-    "throughPassTry", "throughPassSuccess",
-    "lobbedThroughPassTry", "lobbedThroughPassSuccess"
+    "passTry",
+    "passSuccess",
+    "shortPassTry",
+    "shortPassSuccess",
+    "longPassTry",
+    "longPassSuccess",
+    "bouncingLobPassTry",
+    "bouncingLobPassSuccess",
+    "drivenGroundPassTry",
+    "drivenGroundPassSuccess",
+    "throughPassTry",
+    "throughPassSuccess",
+    "lobbedThroughPassTry",
+    "lobbedThroughPassSuccess"
   ];
 
 // 수비 관련 데이터
   List<String> defenceData = [
-    "blockTry", "blockSuccess",
-    "tackleTry", "tackleSuccess"
+    "blockTry",
+    "blockSuccess",
+    "tackleTry",
+    "tackleSuccess"
   ];
 
 // matchDetail 데이터
-  List<String> etcData = [
-    "matchResult", "dribble", "possession"
-  ];
+  List<String> etcData = ["matchResult", "dribble", "possession"];
 
   // 카운터 변수 초기화
   Map<String, int> counts = {};
@@ -1289,14 +1359,15 @@ void chartData(String nickname){
     etcDataValue[i] = 0;
   }
 
-  for(int i = 0; i < matchIds.length; i++){
-
+  for (int i = 0; i < matchIds.length; i++) {
     String? d = matchDetails[matchIds[i]];
     final matchInfo = json.decode(d as String);
     var matchDetail = matchInfo['matchDetail'];
     final resultString = matchDetail['matchResult'];
-    if(resultString == '승') matchDetail['matchResult'] = 100;
-    else matchDetail['matchResult'] = 0;
+    if (resultString == '승')
+      matchDetail['matchResult'] = 100;
+    else
+      matchDetail['matchResult'] = 0;
 
     // 카운트 증가
     for (int i = 0; i < counts.length; i++) {
@@ -1304,7 +1375,7 @@ void chartData(String nickname){
     }
 
     // -------- shoot ---------
-    Map<String, dynamic>  text3 = matchInfo['shoot'];
+    Map<String, dynamic> text3 = matchInfo['shoot'];
 
     for (String i in shootData) {
       shootDataValue[i] = text3[i]; // Assuming text3[i] is an int
@@ -1327,21 +1398,30 @@ void chartData(String nickname){
     Map<String, dynamic> text6 = matchInfo['matchDetail'];
     print(text6['dribble']);
     for (String i in etcData) {
-
       etcDataValue[i] = text6[i]; // Assuming text6[i] is an int
     }
     // couting 하기
 
-    counting(counts, shootDataValue, rates, "count_goalConversion", "shootTotal", "goalTotal", rateData[1]);
-    counting(counts, passDataValue, rates, "count_pass", "passTry", "passSuccess", rateData[2]);
-    counting(counts, passDataValue, rates, "count_shortPass", "shortPassTry", "shortPassSuccess", rateData[3]);
-    counting(counts, passDataValue, rates, "count_longPass", "longPassTry", "longPassSuccess", rateData[4]);
-    counting(counts, passDataValue, rates, "count_bouncing", "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
-    counting(counts, passDataValue, rates, "count_driven", "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
-    counting(counts, passDataValue, rates, "count_through", "throughPassTry", "throughPassSuccess", rateData[7]);
-    counting(counts, passDataValue, rates, "count_lobbedThrough", "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
-    counting(counts, defenceDataValue, rates, "count_block", "blockTry", "blockSuccess", rateData[9]);
-    counting(counts, defenceDataValue, rates, "count_tackle", "tackleTry", "tackleSuccess", rateData[10]);
+    counting(counts, shootDataValue, rates, "count_goalConversion",
+        "shootTotal", "goalTotal", rateData[1]);
+    counting(counts, passDataValue, rates, "count_pass", "passTry",
+        "passSuccess", rateData[2]);
+    counting(counts, passDataValue, rates, "count_shortPass", "shortPassTry",
+        "shortPassSuccess", rateData[3]);
+    counting(counts, passDataValue, rates, "count_longPass", "longPassTry",
+        "longPassSuccess", rateData[4]);
+    counting(counts, passDataValue, rates, "count_bouncing",
+        "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
+    counting(counts, passDataValue, rates, "count_driven",
+        "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
+    counting(counts, passDataValue, rates, "count_through", "throughPassTry",
+        "throughPassSuccess", rateData[7]);
+    counting(counts, passDataValue, rates, "count_lobbedThrough",
+        "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
+    counting(counts, defenceDataValue, rates, "count_block", "blockTry",
+        "blockSuccess", rateData[9]);
+    counting(counts, defenceDataValue, rates, "count_tackle", "tackleTry",
+        "tackleSuccess", rateData[10]);
 
 // etc을 어떻게 하지?
     countingEtc(rates, etcDataValue, "matchResult", rateData[11]);
@@ -1349,7 +1429,6 @@ void chartData(String nickname){
     countingEtc(rates, etcDataValue, "possession", rateData[13]);
     countingEtc(rates, shootDataValue, "shootTotal", rateData[0]);
   }
-
 
   for (int i = 0; i < countData.length; i++) {
     rates[rateData[i]] = rates[rateData[i]]! / counts[countData[i]]!;
@@ -1365,29 +1444,36 @@ void chartData(String nickname){
     nameAndrates[nickname] = rates;
   }
 
-  for(int i = 0; i < rateData.length; i++){
+  for (int i = 0; i < rateData.length; i++) {
     indexes[rateData[i]]?[nickname] = rates[rateData[i]]!;
   }
 }
 
-void counting(Map<String, int> counts, Map<String, int> dataValue, Map<String, double> rates,
-    String countName, String all, String value, String rate) {
+void counting(
+    Map<String, int> counts,
+    Map<String, int> dataValue,
+    Map<String, double> rates,
+    String countName,
+    String all,
+    String value,
+    String rate) {
   if (dataValue[all] == 0) {
     // all 값이 0이면 카운트를 감소시킴
     counts[countName] = (counts[countName]! - 1);
   } else {
     // 비율 계산 및 업데이트
-    rates[rate] = (rates[rate] ?? 0) + ((dataValue[value] ?? 0) / dataValue[all]!) * 100;
+    rates[rate] =
+        (rates[rate] ?? 0) + ((dataValue[value] ?? 0) / dataValue[all]!) * 100;
   }
 }
-void countingEtc(Map<String, double> rates, Map<String, int> etcDataValue, String type, String rate) {
+
+void countingEtc(Map<String, double> rates, Map<String, int> etcDataValue,
+    String type, String rate) {
   // 해당 type에 대한 값이 존재하는 경우, 비율 업데이트
-  rates[rate] = (rates[rate]! + etcDataValue[type]!.toDouble())!;
+  rates[rate] = rates[rate]! + etcDataValue[type]!.toDouble();
 }
 
-
-Map<String, double> cal(String nickname){
-
+Map<String, double> cal(String nickname) {
   List<String> matchIds = several_match_ids[nickname]!;
   // 해당 지표가 경기에 한 번이라도 나온 경기 수 (한 번도 해당 지표가 경기 중에 나오지 않는다면 그건 성공률 계산 제외)
   List<String> countData = [
@@ -1405,31 +1491,50 @@ Map<String, double> cal(String nickname){
   ];
 
   List<String> shootData = [
-    "shootTotal", "effectiveShootTotal", "shootOutScore", "goalTotal", "goalTotalDisplay",
-    "ownGoal", "shootHeading", "shootFreekick", "goalFreekick", "shootInPenalty",
-    "goalInPenalty", "shootOutPenalty", "goalOutPenalty", "shootPenaltyKick", "goalPenaltyKick"
+    "shootTotal",
+    "effectiveShootTotal",
+    "shootOutScore",
+    "goalTotal",
+    "goalTotalDisplay",
+    "ownGoal",
+    "shootHeading",
+    "shootFreekick",
+    "goalFreekick",
+    "shootInPenalty",
+    "goalInPenalty",
+    "shootOutPenalty",
+    "goalOutPenalty",
+    "shootPenaltyKick",
+    "goalPenaltyKick"
   ];
 // 패스 관련 데이터
   List<String> passData = [
-    "passTry", "passSuccess",
-    "shortPassTry", "shortPassSuccess",
-    "longPassTry", "longPassSuccess",
-    "bouncingLobPassTry", "bouncingLobPassSuccess",
-    "drivenGroundPassTry", "drivenGroundPassSuccess",
-    "throughPassTry", "throughPassSuccess",
-    "lobbedThroughPassTry", "lobbedThroughPassSuccess"
+    "passTry",
+    "passSuccess",
+    "shortPassTry",
+    "shortPassSuccess",
+    "longPassTry",
+    "longPassSuccess",
+    "bouncingLobPassTry",
+    "bouncingLobPassSuccess",
+    "drivenGroundPassTry",
+    "drivenGroundPassSuccess",
+    "throughPassTry",
+    "throughPassSuccess",
+    "lobbedThroughPassTry",
+    "lobbedThroughPassSuccess"
   ];
 
 // 수비 관련 데이터
   List<String> defenceData = [
-    "blockTry", "blockSuccess",
-    "tackleTry", "tackleSuccess"
+    "blockTry",
+    "blockSuccess",
+    "tackleTry",
+    "tackleSuccess"
   ];
 
 // matchDetail 데이터
-  List<String> etcData = [
-    "matchResult", "dribble", "possession"
-  ];
+  List<String> etcData = ["matchResult", "dribble", "possession"];
 
   // 카운터 변수 초기화
   Map<String, int> counts = {};
@@ -1462,14 +1567,15 @@ Map<String, double> cal(String nickname){
     etcDataValue[i] = 0;
   }
 
-  for(int i = 0; i < matchIds.length; i++){
-
+  for (int i = 0; i < matchIds.length; i++) {
     String? d = matchDetails[matchIds[i]];
     final matchInfo = json.decode(d as String);
     var matchDetail = matchInfo['matchDetail'];
     final resultString = matchDetail['matchResult'];
-    if(resultString == '승') matchDetail['matchResult'] = 100;
-    else matchDetail['matchResult'] = 0;
+    if (resultString == '승')
+      matchDetail['matchResult'] = 100;
+    else
+      matchDetail['matchResult'] = 0;
 
     // 카운트 증가
     for (int i = 0; i < counts.length; i++) {
@@ -1477,7 +1583,7 @@ Map<String, double> cal(String nickname){
     }
 
     // -------- shoot ---------
-    Map<String, dynamic>  text3 = matchInfo['shoot'];
+    Map<String, dynamic> text3 = matchInfo['shoot'];
 
     for (String i in shootData) {
       shootDataValue[i] = text3[i]; // Assuming text3[i] is an int
@@ -1504,16 +1610,26 @@ Map<String, double> cal(String nickname){
     }
     // couting 하기
 
-    counting(counts, shootDataValue, rates, "count_goalConversion", "shootTotal", "goalTotal", rateData[1]);
-    counting(counts, passDataValue, rates, "count_pass", "passTry", "passSuccess", rateData[2]);
-    counting(counts, passDataValue, rates, "count_shortPass", "shortPassTry", "shortPassSuccess", rateData[3]);
-    counting(counts, passDataValue, rates, "count_longPass", "longPassTry", "longPassSuccess", rateData[4]);
-    counting(counts, passDataValue, rates, "count_bouncing", "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
-    counting(counts, passDataValue, rates, "count_driven", "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
-    counting(counts, passDataValue, rates, "count_through", "throughPassTry", "throughPassSuccess", rateData[7]);
-    counting(counts, passDataValue, rates, "count_lobbedThrough", "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
-    counting(counts, defenceDataValue, rates, "count_block", "blockTry", "blockSuccess", rateData[9]);
-    counting(counts, defenceDataValue, rates, "count_tackle", "tackleTry", "tackleSuccess", rateData[10]);
+    counting(counts, shootDataValue, rates, "count_goalConversion",
+        "shootTotal", "goalTotal", rateData[1]);
+    counting(counts, passDataValue, rates, "count_pass", "passTry",
+        "passSuccess", rateData[2]);
+    counting(counts, passDataValue, rates, "count_shortPass", "shortPassTry",
+        "shortPassSuccess", rateData[3]);
+    counting(counts, passDataValue, rates, "count_longPass", "longPassTry",
+        "longPassSuccess", rateData[4]);
+    counting(counts, passDataValue, rates, "count_bouncing",
+        "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
+    counting(counts, passDataValue, rates, "count_driven",
+        "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
+    counting(counts, passDataValue, rates, "count_through", "throughPassTry",
+        "throughPassSuccess", rateData[7]);
+    counting(counts, passDataValue, rates, "count_lobbedThrough",
+        "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
+    counting(counts, defenceDataValue, rates, "count_block", "blockTry",
+        "blockSuccess", rateData[9]);
+    counting(counts, defenceDataValue, rates, "count_tackle", "tackleTry",
+        "tackleSuccess", rateData[10]);
 
 // etc을 어떻게 하지?
     countingEtc(rates, etcDataValue, "matchResult", rateData[11]);
@@ -1521,7 +1637,6 @@ Map<String, double> cal(String nickname){
     countingEtc(rates, etcDataValue, "possession", rateData[13]);
     countingEtc(rates, shootDataValue, "shootTotal", rateData[0]);
   }
-
 
   for (int i = 0; i < countData.length; i++) {
     rates[rateData[i]] = rates[rateData[i]]! / counts[countData[i]]!;
@@ -1539,7 +1654,8 @@ Map<String, double> cal(String nickname){
   return rates;
 }
 
-Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> resultList, String nickname){
+Map<String, double> cal_vic_deaf(Map<String, String> matchDetails,
+    List<String> resultList, String nickname) {
   List<String> countData = [
     "count_shoot",
     "count_goalConversion",
@@ -1571,31 +1687,50 @@ Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> 
   ];
 
   List<String> shootData = [
-    "shootTotal", "effectiveShootTotal", "shootOutScore", "goalTotal", "goalTotalDisplay",
-    "ownGoal", "shootHeading", "shootFreekick", "goalFreekick", "shootInPenalty",
-    "goalInPenalty", "shootOutPenalty", "goalOutPenalty", "shootPenaltyKick", "goalPenaltyKick"
+    "shootTotal",
+    "effectiveShootTotal",
+    "shootOutScore",
+    "goalTotal",
+    "goalTotalDisplay",
+    "ownGoal",
+    "shootHeading",
+    "shootFreekick",
+    "goalFreekick",
+    "shootInPenalty",
+    "goalInPenalty",
+    "shootOutPenalty",
+    "goalOutPenalty",
+    "shootPenaltyKick",
+    "goalPenaltyKick"
   ];
 // 패스 관련 데이터
   List<String> passData = [
-    "passTry", "passSuccess",
-    "shortPassTry", "shortPassSuccess",
-    "longPassTry", "longPassSuccess",
-    "bouncingLobPassTry", "bouncingLobPassSuccess",
-    "drivenGroundPassTry", "drivenGroundPassSuccess",
-    "throughPassTry", "throughPassSuccess",
-    "lobbedThroughPassTry", "lobbedThroughPassSuccess"
+    "passTry",
+    "passSuccess",
+    "shortPassTry",
+    "shortPassSuccess",
+    "longPassTry",
+    "longPassSuccess",
+    "bouncingLobPassTry",
+    "bouncingLobPassSuccess",
+    "drivenGroundPassTry",
+    "drivenGroundPassSuccess",
+    "throughPassTry",
+    "throughPassSuccess",
+    "lobbedThroughPassTry",
+    "lobbedThroughPassSuccess"
   ];
 
 // 수비 관련 데이터
   List<String> defenceData = [
-    "blockTry", "blockSuccess",
-    "tackleTry", "tackleSuccess"
+    "blockTry",
+    "blockSuccess",
+    "tackleTry",
+    "tackleSuccess"
   ];
 
 // matchDetail 데이터
-  List<String> etcData = [
-    "dribble", "possession"
-  ];
+  List<String> etcData = ["dribble", "possession"];
 
   // 카운터 변수 초기화
   Map<String, int> counts = {};
@@ -1627,19 +1762,19 @@ Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> 
   for (String i in etcData) {
     etcDataValue[i] = 0;
   }
-  for(int i = 0; i < resultList.length; i++){
+  for (int i = 0; i < resultList.length; i++) {
     String? d = matchDetails[resultList[i]];
     final matchInfo = json.decode(d as String);
 
-    if(matchInfo['nickname'] != nickname){
+    if (matchInfo['nickname'] != nickname) {
       continue;
     }
     var matchDetail = matchInfo['matchDetail'];
     final resultString = matchDetail['matchResult'];
-    if(resultString == '승`') {
+    if (resultString == '승`') {
       matchDetail['matchResult'] = 100;
-    }
-    else matchDetail['matchResult'] = 0;
+    } else
+      matchDetail['matchResult'] = 0;
 
     // 카운트 증가
     for (int i = 0; i < counts.length; i++) {
@@ -1647,18 +1782,16 @@ Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> 
     }
 
     // -------- shoot ---------
-    Map<String, dynamic>  text3 = matchInfo['shoot'];
+    Map<String, dynamic> text3 = matchInfo['shoot'];
 
     for (String i in shootData) {
       shootDataValue[i] = text3[i]; // Assuming text3[i] is an int
-
     }
 
     // -------- pass ------------
     Map<String, dynamic> text4 = matchInfo['pass'];
 
     for (String i in passData) {
-
       passDataValue[i] = text4[i]; // Assuming text4[i] is an int
     }
 
@@ -1666,28 +1799,36 @@ Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> 
     Map<String, dynamic> text5 = matchInfo['defence'];
 
     for (String i in defenceData) {
-
       defenceDataValue[i] = text5[i]; // Assuming text5[i] is an int
     }
 
     // -------- etc ----------
     Map<String, dynamic> text6 = matchInfo['matchDetail'];
     for (String i in etcData) {
-
       etcDataValue[i] = text6[i]; // Assuming text6[i] is an int
     }
     // couting 하기
 
-    counting(counts, shootDataValue, resultRate, "count_goalConversion", "shootTotal", "goalTotal", rateData[1]);
-    counting(counts, passDataValue, resultRate, "count_pass", "passTry", "passSuccess", rateData[2]);
-    counting(counts, passDataValue, resultRate, "count_shortPass", "shortPassTry", "shortPassSuccess", rateData[3]);
-    counting(counts, passDataValue, resultRate, "count_longPass", "longPassTry", "longPassSuccess", rateData[4]);
-    counting(counts, passDataValue, resultRate, "count_bouncing", "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
-    counting(counts, passDataValue, resultRate, "count_driven", "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
-    counting(counts, passDataValue, resultRate, "count_through", "throughPassTry", "throughPassSuccess", rateData[7]);
-    counting(counts, passDataValue, resultRate, "count_lobbedThrough", "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
-    counting(counts, defenceDataValue, resultRate, "count_block", "blockTry", "blockSuccess", rateData[9]);
-    counting(counts, defenceDataValue, resultRate, "count_tackle", "tackleTry", "tackleSuccess", rateData[10]);
+    counting(counts, shootDataValue, resultRate, "count_goalConversion",
+        "shootTotal", "goalTotal", rateData[1]);
+    counting(counts, passDataValue, resultRate, "count_pass", "passTry",
+        "passSuccess", rateData[2]);
+    counting(counts, passDataValue, resultRate, "count_shortPass",
+        "shortPassTry", "shortPassSuccess", rateData[3]);
+    counting(counts, passDataValue, resultRate, "count_longPass", "longPassTry",
+        "longPassSuccess", rateData[4]);
+    counting(counts, passDataValue, resultRate, "count_bouncing",
+        "bouncingLobPassTry", "bouncingLobPassSuccess", rateData[5]);
+    counting(counts, passDataValue, resultRate, "count_driven",
+        "drivenGroundPassTry", "drivenGroundPassSuccess", rateData[6]);
+    counting(counts, passDataValue, resultRate, "count_through",
+        "throughPassTry", "throughPassSuccess", rateData[7]);
+    counting(counts, passDataValue, resultRate, "count_lobbedThrough",
+        "lobbedThroughPassTry", "lobbedThroughPassSuccess", rateData[8]);
+    counting(counts, defenceDataValue, resultRate, "count_block", "blockTry",
+        "blockSuccess", rateData[9]);
+    counting(counts, defenceDataValue, resultRate, "count_tackle", "tackleTry",
+        "tackleSuccess", rateData[10]);
 
 // etc을 어떻게 하지?
     countingEtc(resultRate, etcDataValue, "dribble", rateData[11]);
@@ -1704,7 +1845,8 @@ Map<String, double> cal_vic_deaf(Map<String, String> matchDetails, List<String> 
   }
 
   for (int i = 0; i < rateData.length; i++) {
-    resultRate[rateData[i]] = (resultRate[rateData[i]]!.isNaN ? 0 : resultRate[rateData[i]])!;
+    resultRate[rateData[i]] =
+        (resultRate[rateData[i]]!.isNaN ? 0 : resultRate[rateData[i]])!;
   }
 
   return resultRate;

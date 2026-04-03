@@ -9,8 +9,6 @@ import 'package:http/http.dart' as http; //http 패키지 임포트
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
@@ -35,7 +33,6 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.light,
         ).copyWith(
           surface: const Color(0xFFF7F8FA),
-          background: const Color(0xFFF7F8FA),
         ),
         scaffoldBackgroundColor: const Color(0xFFF7F8FA),
         textTheme: GoogleFonts.ibmPlexSansTextTheme(),
@@ -65,7 +62,8 @@ class MyApp extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xFF1A2E4F), width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
@@ -80,7 +78,8 @@ class MyApp extends StatelessWidget {
           elevation: 0,
           color: Colors.white,
           margin: const EdgeInsets.all(0),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         ),
         chipTheme: ChipThemeData(
           backgroundColor: const Color(0xFFE7ECF3),
@@ -112,11 +111,10 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
   final TextEditingController _nicknameController3 = TextEditingController();
   final TextEditingController _nicknameController4 = TextEditingController();
 
-
   final TextEditingController _gameCountController = TextEditingController();
 
   final List<String> gameTypes = ['모든 경기', '승', '패']; // 선택 가능한 경기 종류
-  String? selectedGameType = '모든 경기' ; // 선택된 경기 종류를 저장할 변수
+  String? selectedGameType = '모든 경기'; // 선택된 경기 종류를 저장할 변수
   int? _gameCount = 10; // 경기 수를 저장할 변수
 
   final ScrollController _scrollController = ScrollController();
@@ -125,7 +123,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
 
   List<String> _priorDataSet = [];
 
-  String _matchType = "공식경기";// matchType
+  String _matchType = "공식경기"; // matchType
   final Map<String, int> matchTypes = {
     "리그 친선": 30,
     "클래식 1on1(친구랑 하는 거)": 40,
@@ -138,10 +136,8 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
     // "볼타 커스텀": 234,
   };
 
-
-
   @override
-  void initState(){
+  void initState() {
     super.initState();
     loadStringList();
     GetDictionary();
@@ -152,7 +148,8 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
     await getPosition();
   }
 
-  void _showOptionsModal(BuildContext context, TextEditingController controller) {
+  void _showOptionsModal(
+      BuildContext context, TextEditingController controller) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true, // 키보드와 충돌 방지
@@ -222,6 +219,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
       _priorDataSet = loadedList;
     });
   }
+
   // List<String> 저장
   Future<void> saveStringList(List<String> list) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -235,7 +233,6 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
     required FocusNode focusNode,
     required GlobalKey textFieldKey,
   }) {
-
     return Row(
       children: [
         Text(
@@ -252,8 +249,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
                 border: const OutlineInputBorder(),
                 hintText: hintText,
               ),
-              onTap: (){
-              },
+              onTap: () {},
             ),
           ),
         ),
@@ -262,7 +258,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
   }
 
   Future<void> _onButtonPressed() async {
-    if(!condition){
+    if (!condition) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -280,7 +276,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
           );
         },
       );
-    } else if(!(await isName(context, _nicknameController1.text))) {
+    } else if (!(await isName(context, _nicknameController1.text))) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -301,7 +297,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
           );
         },
       );
-    }else if(!(await isName(context, _nicknameController2.text))) {
+    } else if (!(await isName(context, _nicknameController2.text))) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -322,7 +318,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
           );
         },
       );
-    } else if(!(await isName(context, _nicknameController3.text))) {
+    } else if (!(await isName(context, _nicknameController3.text))) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -343,7 +339,7 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
           );
         },
       );
-    } else if(!(await isName(context, _nicknameController4.text))) {
+    } else if (!(await isName(context, _nicknameController4.text))) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -365,41 +361,42 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
         },
       );
     } else {
-        String nickname = _nicknameController1.text;
-        String gameType = selectedGameType!;
-        int? gameCount = _gameCount;
-        String nickname2 = _nicknameController2.text;
-        String nickname3 = _nicknameController3.text;
-        String nickname4 = _nicknameController4.text;
-        int? matchType = matchTypes[_matchType];
+      String nickname = _nicknameController1.text;
+      String gameType = selectedGameType!;
+      int? gameCount = _gameCount;
+      String nickname2 = _nicknameController2.text;
+      String nickname3 = _nicknameController3.text;
+      String nickname4 = _nicknameController4.text;
+      int? matchType = matchTypes[_matchType];
 
-        // 데이터 저장
-        String all = nickname + " " + nickname2 + " " + nickname3 + " " + nickname4;
-        List<String> alls = all.split(" ").where((element) => element.trim().isNotEmpty).toList();
-        _priorDataSet.addAll(alls);
-        _priorDataSet = _priorDataSet.toSet().toList(); // 중복 제거
-        saveStringList(_priorDataSet);
+      // 데이터 저장
+      String all =
+          nickname + " " + nickname2 + " " + nickname3 + " " + nickname4;
+      List<String> alls =
+          all.split(" ").where((element) => element.trim().isNotEmpty).toList();
+      _priorDataSet.addAll(alls);
+      _priorDataSet = _priorDataSet.toSet().toList(); // 중복 제거
+      saveStringList(_priorDataSet);
 
-        several_match_ids.clear();
+      several_match_ids.clear();
 
-        // Navig장tor를 사용하여 두 번째 화면으로 이동
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => SecondScreen(
-              nickname: nickname,
-              gameType: gameType,
-              gameCount: gameCount,
-              nickname2: nickname2,
-              nickname3: nickname3,
-              nickname4: nickname4,
-              matchType: matchType,
-            ),
+      // Navig장tor를 사용하여 두 번째 화면으로 이동
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => SecondScreen(
+            nickname: nickname,
+            gameType: gameType,
+            gameCount: gameCount,
+            nickname2: nickname2,
+            nickname3: nickname3,
+            nickname4: nickname4,
+            matchType: matchType,
           ),
-        );
+        ),
+      );
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -431,7 +428,6 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
         ),
       ),
       body: GestureDetector(
-
         onTap: () => FocusScope.of(context).unfocus(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -441,212 +437,221 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                    const SizedBox(height: 6),
-                    const SizedBox(height: 6),
+                const SizedBox(height: 6),
+                const SizedBox(height: 6),
+                Text(
+                  "Analysis Setup",
+                  style: GoogleFonts.ibmPlexSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF0E1B2E),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.sports_soccer,
+                                color: Color(0xFF1A2E4F)),
+                            const SizedBox(width: 8),
+                            Text(
+                              '경기 종류',
+                              style: GoogleFonts.ibmPlexSans(fontSize: 14),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: _matchType,
+                                isExpanded: true,
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    _matchType = newValue!;
+                                  });
+                                },
+                                items: matchTypes.keys.map((String matchType) {
+                                  return DropdownMenuItem<String>(
+                                    value: matchType,
+                                    child: Text(matchType),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            const Icon(Icons.filter_alt_outlined,
+                                color: Color(0xFF1A2E4F)),
+                            const SizedBox(width: 8),
+                            Text(
+                              '경기 결과',
+                              style: GoogleFonts.ibmPlexSans(fontSize: 14),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: selectedGameType,
+                                isExpanded: true,
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    selectedGameType = newValue;
+                                  });
+                                },
+                                items: gameTypes.map((String gameType) {
+                                  return DropdownMenuItem<String>(
+                                    value: gameType,
+                                    child: Text(gameType),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            const Icon(Icons.confirmation_number_outlined,
+                                color: Color(0xFF1A2E4F)),
+                            const SizedBox(width: 8),
+                            Text(
+                              '경기 수',
+                              style: GoogleFonts.ibmPlexSans(fontSize: 14),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _gameCountController,
+                                keyboardType: TextInputType.number,
+                                onChanged: (value) {
+                                  try {
+                                    _gameCount = int.parse(value);
+                                  } catch (e) {
+                                    _gameCount = null;
+                                  }
+                                },
+                                decoration: const InputDecoration(
+                                  hintText: '경기 수(100경기 이하)',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
                     Text(
-                      "Analysis Setup",
+                      "Players",
                       style: GoogleFonts.ibmPlexSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFF0E1B2E),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.sports_soccer, color: Color(0xFF1A2E4F)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '경기 종류',
-                                  style: GoogleFonts.ibmPlexSans(fontSize: 14),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value: _matchType,
-                                    isExpanded: true,
-                                    onChanged: (String? newValue) {
-                                      setState(() {
-                                        _matchType = newValue!;
-                                      });
-                                    },
-                                    items: matchTypes.keys.map((String matchType) {
-                                      return DropdownMenuItem<String>(
-                                        value: matchType,
-                                        child: Text(matchType),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                const Icon(Icons.filter_alt_outlined, color: Color(0xFF1A2E4F)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '경기 결과',
-                                  style: GoogleFonts.ibmPlexSans(fontSize: 14),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value: selectedGameType,
-                                    isExpanded: true,
-                                    onChanged: (String? newValue) {
-                                      setState(() {
-                                        selectedGameType = newValue;
-                                      });
-                                    },
-                                    items: gameTypes.map((String gameType) {
-                                      return DropdownMenuItem<String>(
-                                        value: gameType,
-                                        child: Text(gameType),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                const Icon(Icons.confirmation_number_outlined, color: Color(0xFF1A2E4F)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '경기 수',
-                                  style: GoogleFonts.ibmPlexSans(fontSize: 14),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _gameCountController,
-                                    keyboardType: TextInputType.number,
-                                    onChanged: (value){
-                                      try {
-                                        _gameCount = int.parse(value);
-                                      } catch(e){
-                                        _gameCount = null;
-                                      }
-                                    },
-                                    decoration: const InputDecoration(
-                                      hintText: '경기 수(100경기 이하)',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                    const Spacer(),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const RankWebViewPage(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: const Text('랭킹 페이지 열기'),
                     ),
-                    const SizedBox(height: 18),
-                    Row(
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
                       children: [
-                        Text(
-                          "Players",
-                          style: GoogleFonts.ibmPlexSans(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0E1B2E),
+                        TextField(
+                          controller: _nicknameController1,
+                          onTap: () =>
+                              _showOptionsModal(context, _nicknameController1),
+                          decoration: const InputDecoration(
+                            labelText: "구단주 명",
+                            hintText: "닉네임을 입력하세요(필수)",
                           ),
                         ),
-                        const Spacer(),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const RankWebViewPage(),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.open_in_new, size: 16),
-                          label: const Text('랭킹 페이지 열기'),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _nicknameController2,
+                          onTap: () =>
+                              _showOptionsModal(context, _nicknameController2),
+                          decoration: const InputDecoration(
+                            labelText: "구단주 명",
+                            hintText: "닉네임을 입력하세요",
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _nicknameController3,
+                          onTap: () =>
+                              _showOptionsModal(context, _nicknameController3),
+                          decoration: const InputDecoration(
+                            labelText: "구단주 명",
+                            hintText: "닉네임을 입력하세요",
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _nicknameController4,
+                          onTap: () =>
+                              _showOptionsModal(context, _nicknameController4),
+                          decoration: const InputDecoration(
+                            labelText: "구단주 명",
+                            hintText: "닉네임을 입력하세요",
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            TextField(
-                              controller: _nicknameController1,
-                              onTap: () => _showOptionsModal(context, _nicknameController1),
-                              decoration: const InputDecoration(
-                                labelText: "구단주 명",
-                                hintText: "닉네임을 입력하세요(필수)",
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _nicknameController2,
-                              onTap: () => _showOptionsModal(context, _nicknameController2),
-                              decoration: const InputDecoration(
-                                labelText: "구단주 명",
-                                hintText: "닉네임을 입력하세요",
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _nicknameController3,
-                              onTap: () => _showOptionsModal(context, _nicknameController3),
-                              decoration: const InputDecoration(
-                                labelText: "구단주 명",
-                                hintText: "닉네임을 입력하세요",
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _nicknameController4,
-                              onTap: () => _showOptionsModal(context, _nicknameController4),
-                              decoration: const InputDecoration(
-                                labelText: "구단주 명",
-                                hintText: "닉네임을 입력하세요",
-                              ),
-                            ),
-                          ],
-                        ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          clearSharedPreferences();
+                          _priorDataSet = [];
+                        },
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('메모리 초기화'),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              clearSharedPreferences();
-                              _priorDataSet = [];
-                            },
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('메모리 초기화'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              FocusScope.of(context).unfocus();
-                              String nickname = _nicknameController1.text;
-                              int? gameCount = _gameCount;
-                              if(nickname == null || nickname == "" || gameCount == null) condition = false;
-                              else condition = true;
-                              _onButtonPressed();
-                            },
-                            icon: const Icon(Icons.analytics),
-                            label: const Text('조회'),
-                          ),
-                        ),
-                      ],
-                    )
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();
+                          String nickname = _nicknameController1.text;
+                          int? gameCount = _gameCount;
+                          if (nickname.isEmpty || gameCount == null)
+                            condition = false;
+                          else
+                            condition = true;
+                          _onButtonPressed();
+                        },
+                        icon: const Icon(Icons.analytics),
+                        label: const Text('조회'),
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
           ),
@@ -656,10 +661,8 @@ class _InputFieldsContainerState extends State<InputFieldsContainer> {
   }
 }
 
-
-
 Future<bool> isName(BuildContext context, String nickname) async {
-  if(nickname == "") return true;
+  if (nickname == "") return true;
   // Properly URL-encode nicknames (including Korean/space characters)
   final uri = Uri.parse(API_URL).replace(queryParameters: {
     'nickname': nickname.trim(),
@@ -678,7 +681,8 @@ Future<bool> isName(BuildContext context, String nickname) async {
       return false;
     } else {
       // 기타 오류 처리, include response.body for debugging
-      throw Exception('Failed to load data: ${response.statusCode} / ${response.body}');
+      throw Exception(
+          'Failed to load data: ${response.statusCode} / ${response.body}');
     }
   } catch (e) {
     print("Error occurred: $e");
